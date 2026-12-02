@@ -13,11 +13,11 @@
 <?import javafx.scene.paint.Color?>
 <?import javafx.scene.text.Font?>
 
-<StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="720.0" prefWidth="1280.0" style="-fx-background-color: lightgray;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unina.uninamulticloud.boundary.MioProfiloBoundary">
+<StackPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="720.0" prefWidth="1280.0" style="-fx-background-color: lightgray;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unina.uninamulticloud.boundary.MioProfiloBoundary">
     <children>
       <AnchorPane blendMode="SRC_ATOP" minHeight="-Infinity" minWidth="-Infinity" prefHeight="32.0" prefWidth="1159.0">
          <children>
-            <Button fx:id="indietroButton" mnemonicParsing="false" onAction="#onIndietro" prefHeight="45.0" prefWidth="135.0" style="-fx-background-color: black;" styleClass="profile-button" stylesheets="@../css/style.css" text="Indietro" textFill="WHITE" AnchorPane.leftAnchor="60.0" AnchorPane.topAnchor="60.0">
+            <Button fx:id="indietroButton" mnemonicParsing="false" onAction="#onIndietro" prefHeight="45.0" prefWidth="135.0" styleClass="profile-action-button" stylesheets="@../css/style.css" text="Indietro" textFill="WHITE" AnchorPane.leftAnchor="60.0" AnchorPane.topAnchor="60.0">
                <font>
                   <Font size="20.0" />
                </font>
@@ -29,7 +29,7 @@
                   </ImageView>
                </graphic>
             </Button>
-            <Button fx:id="logoutButton" layoutX="1109.0" layoutY="-3.0" mnemonicParsing="false" onAction="#onLogout" prefHeight="45.0" prefWidth="135.0" style="-fx-background-color: crimson;" styleClass="logout-button" stylesheets="@../css/style.css" text="Logout" textFill="WHITE" underline="true" AnchorPane.rightAnchor="60.0" AnchorPane.topAnchor="60.0">
+            <Button fx:id="logoutButton" layoutX="1109.0" layoutY="-3.0" mnemonicParsing="false" onAction="#onLogout" prefHeight="45.0" prefWidth="135.0" styleClass="logout-button" stylesheets="@../css/style.css" text="Logout" textFill="WHITE" underline="true" AnchorPane.rightAnchor="60.0" AnchorPane.topAnchor="60.0">
                <font>
                   <Font size="20.0" />
                </font>
@@ -228,7 +228,7 @@
                         </VBox>
                     </children>
                 </HBox>
-                <Button fx:id="reportButton" alignment="CENTER" contentDisplay="RIGHT" mnemonicParsing="false" onAction="#onReport" prefHeight="45.0" prefWidth="239.0" style="-fx-background-color: black;" styleClass="profile-button" stylesheets="@../css/style.css" text="Visualizza Report" textFill="WHITE">
+                <Button fx:id="reportButton" alignment="CENTER" contentDisplay="RIGHT" mnemonicParsing="false" onAction="#onReport" prefHeight="45.0" prefWidth="239.0" styleClass="profile-action-button" stylesheets="@../css/style.css" text="Visualizza Report" textFill="WHITE">
                     <font>
                         <Font size="20.0" />
                     </font>

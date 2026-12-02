@@ -18,7 +18,7 @@ public class Riproduzione {
         return dataOrario;
     }
 
-    public void setDataOrario(LocalDateTime data) {
+    public void setDataOrario(LocalDateTime dataOrario) {
         this.dataOrario = dataOrario;
     }
 

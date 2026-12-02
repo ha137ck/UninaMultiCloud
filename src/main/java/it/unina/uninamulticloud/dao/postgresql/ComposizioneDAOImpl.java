@@ -13,7 +13,7 @@ import java.util.List;
 public class ComposizioneDAOImpl implements ComposizioneDAO {
 
     @Override
-    public void save(int idPlaylist, long idElementoMultimediale) {
+    public void save(long idPlaylist, long idElementoMultimediale) {
         String queryMax = "SELECT COALESCE(MAX(posizione), 0) FROM Composizione WHERE idPlaylist = ?";
         String queryInsert = "INSERT INTO Composizione (posizione, idPlaylist, idElementoMultimediale) VALUES (?, ?, ?)";
         //Richiesta di connesione
@@ -22,7 +22,7 @@ public class ComposizioneDAOImpl implements ComposizioneDAO {
              PreparedStatement pstmtInsert = conn.prepareStatement(queryInsert)) {
 
             // 1. Troviamo l'attuale posizione massima per quella playlist
-            pstmtMax.setInt(1, idPlaylist);
+            pstmtMax.setLong(1, idPlaylist);
             int nuovaPosizione = 1;
             try (ResultSet rs = pstmtMax.executeQuery()) {
                 if (rs.next()) {
@@ -32,17 +32,17 @@ public class ComposizioneDAOImpl implements ComposizioneDAO {
 
             // 2. Inseriamo il nuovo elemento in coda
             pstmtInsert.setInt(1, nuovaPosizione);
-            pstmtInsert.setInt(2, idPlaylist);
+            pstmtInsert.setLong(2, idPlaylist);
             pstmtInsert.setLong(3, idElementoMultimediale);
             pstmtInsert.executeUpdate();
 
         } catch (SQLException e) {
-           throw new RuntimeException("Errore nella creazione della playlist", e);
+           throw new RuntimeException("Errore nell'inserimento dell'elemento nella playlist", e);
         }
     }
 
     @Override
-    public void delete(int idPlaylist, int posizione) {
+    public void delete(long idPlaylist, int posizione) {
         String queryDelete = "DELETE FROM Composizione WHERE idPlaylist = ? AND posizione = ?";
         String queryCompatta = "UPDATE Composizione SET posizione = posizione - 1 WHERE idPlaylist = ? AND posizione > ?";
         //Richiesta di connesione
@@ -55,12 +55,12 @@ public class ComposizioneDAOImpl implements ComposizioneDAO {
                  PreparedStatement pstmtCompatta = conn.prepareStatement(queryCompatta)) {
 
                 // 1. Eliminiamo la riga
-                pstmtDelete.setInt(1, idPlaylist);
+                pstmtDelete.setLong(1, idPlaylist);
                 pstmtDelete.setInt(2, posizione);
                 pstmtDelete.executeUpdate();
 
                 // 2. Scaliamo di -1 tutte le posizioni successive per chiudere il buco
-                pstmtCompatta.setInt(1, idPlaylist);
+                pstmtCompatta.setLong(1, idPlaylist);
                 pstmtCompatta.setInt(2, posizione);
                 pstmtCompatta.executeUpdate();
 
@@ -77,7 +77,7 @@ public class ComposizioneDAOImpl implements ComposizioneDAO {
     }
 
     @Override
-    public void swapPosizioni(int idPlaylist, int pos1, int pos2) {
+    public void swapPosizioni(long idPlaylist, int pos1, int pos2) {
         // Usa una posizione temporanea (-1) per evitare violazioni della Primary Key (posizione, idPlaylist)
         String query1 = "UPDATE Composizione SET posizione = -1 WHERE idPlaylist = ? AND posizione = ?";
         String query2 = "UPDATE Composizione SET posizione = ? WHERE idPlaylist = ? AND posizione = ?";
@@ -93,19 +93,19 @@ public class ComposizioneDAOImpl implements ComposizioneDAO {
                  PreparedStatement pstmt3 = conn.prepareStatement(query3)) {
 
                 // Sposta il primo elemento sul parcheggio (-1)
-                pstmt1.setInt(1, idPlaylist);
+                pstmt1.setLong(1, idPlaylist);
                 pstmt1.setInt(2, pos1);
                 pstmt1.executeUpdate();
 
                 // Sposta il secondo elemento sulla vecchia posizione del primo
                 pstmt2.setInt(1, pos1);
-                pstmt2.setInt(2, idPlaylist);
+                pstmt2.setLong(2, idPlaylist);
                 pstmt2.setInt(3, pos2);
                 pstmt2.executeUpdate();
 
                 // Sposta il primo elemento (dal parcheggio) sulla vecchia posizione del secondo
                 pstmt3.setInt(1, pos2);
-                pstmt3.setInt(2, idPlaylist);
+                pstmt3.setLong(2, idPlaylist);
                 pstmt3.executeUpdate();
 
                 conn.commit();
@@ -121,14 +121,14 @@ public class ComposizioneDAOImpl implements ComposizioneDAO {
     }
 
     @Override
-    public List<Composizione> findByPlaylist(int idPlaylist) {
+    public List<Composizione> findByPlaylist(long idPlaylist) {
         List<Composizione> elementi = new ArrayList<>();
         String query = "SELECT * FROM Composizione WHERE idPlaylist = ? ORDER BY posizione ASC";
         //Richiesta di connesione
         Connection conn = DBConnection.getInstance().getConnection();
         try (PreparedStatement pstmt = conn.prepareStatement(query)) {
 
-            pstmt.setInt(1, idPlaylist);
+            pstmt.setLong(1, idPlaylist);
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
@@ -149,19 +149,12 @@ public class ComposizioneDAOImpl implements ComposizioneDAO {
         int posizione = rs.getInt("posizione");
 
         // Mock object per la Playlist (solo ID)
-        Playlist playlist = new Playlist(rs.getInt("idPlaylist"), null, null, null, null) {};
+        Playlist playlist = new Playlist(rs.getLong("idPlaylist"), null, null, null, null) {};
 
-        // Mock object per l'ElementoMultimediale (solo ID)
-        ElementoMultimediale elemento = new ElementoMultimediale() {
-            @Override
-            public Long getIdElementoMultimediale() {
-                try {
-                    return rs.getLong("idElementoMultimediale");
-                } catch (SQLException e) {
-                    return null;
-                }
-            }
-        };
+        // Mock object per l'ElementoMultimediale (solo ID estratto prima della chiusura del ResultSet)
+        long idElemento = rs.getLong("idElementoMultimediale");
+        ElementoMultimediale elemento = new ElementoMultimediale() {};
+        elemento.setIdElementoMultimediale(idElemento);
 
         return new Composizione(posizione, elemento, playlist);
     }

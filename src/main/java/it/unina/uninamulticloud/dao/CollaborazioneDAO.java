@@ -14,12 +14,12 @@ public interface CollaborazioneDAO {
      * Rimuove un collaboratore da una playlist.
      * Serve la PK composta (matricola e idPlaylist).
      */
-    void delete(String matricola, int idPlaylist);
+    void delete(String matricola, long idPlaylist);
 
     /**
      * Recupera tutti i collaboratori invitati a una specifica playlist.
      */
-    List<Collaborazione> findByPlaylist(int idPlaylist);
+    List<Collaborazione> findByPlaylist(long idPlaylist);
 
     /**
      * Recupera tutte le playlist condivise a cui un utente è stato invitato.

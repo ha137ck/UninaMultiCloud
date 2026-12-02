@@ -31,12 +31,12 @@ public class ModificaDAOImpl implements ModificaDAO {
             pstmt.executeUpdate();
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Errore nella registrazione della modifica", e);
         }
     }
 
     @Override
-    public List<Modifica> findByPlaylist(int idPlaylist) {
+    public List<Modifica> findByPlaylist(long idPlaylist) {
         List<Modifica> storico = new ArrayList<>();
         // Ordiniamo in modo decrescente (dalla più recente alla meno recente)
         String query = "SELECT * FROM Modifica WHERE idPlaylist = ? ORDER BY dataModifica DESC";
@@ -44,7 +44,7 @@ public class ModificaDAOImpl implements ModificaDAO {
         Connection conn = DBConnection.getInstance().getConnection();
         try (PreparedStatement pstmt = conn.prepareStatement(query)) {
 
-            pstmt.setInt(1, idPlaylist);
+            pstmt.setLong(1, idPlaylist);
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
@@ -52,7 +52,7 @@ public class ModificaDAOImpl implements ModificaDAO {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Errore nella ricerca dello storico modifiche", e);
         }
         return storico;
     }
@@ -69,24 +69,14 @@ public class ModificaDAOImpl implements ModificaDAO {
         Utente autore = new Utente();
         autore.setMatricola(rs.getString("matricola"));
 
-        // Creazione fittizia dell'ElementoMultimediale (solo ID)
-        // Usiamo una classe concreta anonima o supponiamo che ElementoMultimediale sia gestibile
-        // In alternativa, se hai un DAO ElementoMultimediale, potresti richiamarlo,
-        // ma per le performance in JDBC puro conviene fare un mock object
-        ElementoMultimediale elemento = new ElementoMultimediale() {
-            @Override
-            public Long getIdElementoMultimediale() {
-                try {
-                    return rs.getLong("idElementoMultimediale");
-                } catch (SQLException e) {
-                    return null;
-                }
-            }
-        };
+        // Creazione fittizia dell'ElementoMultimediale (solo ID estratto prima della chiusura del ResultSet)
+        long idElemento = rs.getLong("idElementoMultimediale");
+        ElementoMultimediale elemento = new ElementoMultimediale() {};
+        elemento.setIdElementoMultimediale(idElemento);
 
         // Creazione fittizia della Playlist (solo ID)
         PlaylistCondivisa playlist = new PlaylistCondivisa(
-                rs.getInt("idPlaylist"),
+                rs.getLong("idPlaylist"),
                 null, null, null, null
         );
 

@@ -38,16 +38,10 @@ public class PlaylistControl {
         Playlist playlist;
 
         switch (tipo) {
-            case "Pubblica":
-                playlist = new PlaylistPubblica(titolo,descrizione);
-                break;
-                case "Privata":
-                playlist = new PlaylistPrivata(titolo, descrizione);
-                break;
-                case "Condivisa":
-                    playlist = new PlaylistCondivisa(titolo, descrizione);
-                default:
-                throw new IllegalArgumentException("Tipo di playlist non valido");
+            case "Pubblica" -> playlist = new PlaylistPubblica(titolo, descrizione);
+            case "Privata" -> playlist = new PlaylistPrivata(titolo, descrizione);
+            case "Condivisa" -> playlist = new PlaylistCondivisa(titolo, descrizione);
+            default -> throw new IllegalArgumentException("Tipo di playlist non valido");
         }
 
         playlist.setProprietario(proprietario);

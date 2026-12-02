@@ -5,11 +5,11 @@ import java.util.List;
 
 public interface PlaylistDAO {
 
-    Playlist findById(int idPlaylist);
+    Playlist findById(long idPlaylist);
 
     List<Playlist> findByProprietario(String matricola);
 
     void save(Playlist playlist, String matricolaProprietario);
 
-    void delete(int idPlaylist);
+    void delete(long idPlaylist);
 }

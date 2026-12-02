@@ -31,7 +31,7 @@ public class MioProfiloBoundary {
 
         if(utente == null){
             System.out.println("Attenzione: Accesso negato al profilo. Reindirizzamento...");
-            SceneManager.getInstance().switchScene("/it/unina/uninamulticloud/fxml/Login.fxml");
+            SceneManager.getInstance().switchScene("Login.fxml");
             return;
         }
 

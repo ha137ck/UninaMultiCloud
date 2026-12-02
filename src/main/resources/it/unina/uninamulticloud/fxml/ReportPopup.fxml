@@ -5,7 +5,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<VBox alignment="TOP_CENTER" maxHeight="300.0" maxWidth="500.0" minHeight="300.0" minWidth="500.0" prefHeight="300.0" prefWidth="500.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unina.uninamulticloud.boundary.ReportBoundary">
+<VBox alignment="TOP_CENTER" maxHeight="300.0" maxWidth="500.0" minHeight="300.0" minWidth="500.0" prefHeight="300.0" prefWidth="500.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unina.uninamulticloud.boundary.ReportBoundary">
    <children>
       <AnchorPane prefHeight="121.0" prefWidth="500.0" />
       <Label text="IL MIO REPORT">
@@ -27,17 +27,22 @@
       </HBox>
       <HBox alignment="CENTER" layoutX="10.0" layoutY="149.0" prefHeight="43.0" prefWidth="400.0" style="-fx-spacing: 60;">
          <children>
-            <Label alignment="CENTER" contentDisplay="CENTER" prefWidth="163.0">
+            <Label fx:id="numeroPlaylistLabel" alignment="CENTER" contentDisplay="CENTER" prefWidth="163.0">
                <font>
                   <Font size="18.0" />
                </font>
             </Label>
-            <Label alignment="CENTER" contentDisplay="CENTER" prefHeight="16.0" prefWidth="163.0">
+            <Label fx:id="numeroPubblicazioniLabel" alignment="CENTER" contentDisplay="CENTER" prefHeight="16.0" prefWidth="163.0">
                <font>
                   <Font size="18.0" />
                </font>
             </Label>
          </children>
       </HBox>
+      <Button mnemonicParsing="false" onAction="#onChiudi" prefHeight="36.0" prefWidth="120.0" styleClass="profile-button" text="Chiudi">
+         <VBox.margin>
+            <Insets top="24.0" />
+         </VBox.margin>
+      </Button>
    </children>
 </VBox>

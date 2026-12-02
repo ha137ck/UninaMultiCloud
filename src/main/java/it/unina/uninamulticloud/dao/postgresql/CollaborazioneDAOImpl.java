@@ -16,9 +16,9 @@ public class CollaborazioneDAOImpl implements CollaborazioneDAO {
     @Override
     public void save(Collaborazione collaborazione) {
         String query = "INSERT INTO Collaborazione (matricola, idPlaylist, dataInvito) VALUES (?, ?, ?)";
+        Connection conn = DBConnection.getInstance().getConnection();
 
-        try (Connection conn = DBConnection.getInstance().getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(query)) {
+        try (PreparedStatement pstmt = conn.prepareStatement(query)) {
 
             // Estraiamo gli ID dagli oggetti associati
             pstmt.setString(1, collaborazione.getCollaboratore().getMatricola());
@@ -29,37 +29,36 @@ public class CollaborazioneDAOImpl implements CollaborazioneDAO {
 
         } catch (SQLException e) {
             // Qui verranno intercettate le eccezioni lanciate dai TRIGGER del DB
-            System.err.println("Errore inserimento collaborazione: " + e.getMessage());
-            e.printStackTrace();
+            throw new RuntimeException("Errore nell'inserimento della collaborazione: " + e.getMessage(), e);
         }
     }
 
     @Override
-    public void delete(String matricola, int idPlaylist) {
+    public void delete(String matricola, long idPlaylist) {
         String query = "DELETE FROM Collaborazione WHERE matricola = ? AND idPlaylist = ?";
+        Connection conn = DBConnection.getInstance().getConnection();
 
-        try (Connection conn = DBConnection.getInstance().getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(query)) {
+        try (PreparedStatement pstmt = conn.prepareStatement(query)) {
 
             pstmt.setString(1, matricola);
-            pstmt.setInt(2, idPlaylist);
+            pstmt.setLong(2, idPlaylist);
 
             pstmt.executeUpdate();
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Errore nella rimozione della collaborazione", e);
         }
     }
 
     @Override
-    public List<Collaborazione> findByPlaylist(int idPlaylist) {
+    public List<Collaborazione> findByPlaylist(long idPlaylist) {
         List<Collaborazione> collaborazioni = new ArrayList<>();
         String query = "SELECT * FROM Collaborazione WHERE idPlaylist = ? ORDER BY dataInvito ASC";
+        Connection conn = DBConnection.getInstance().getConnection();
 
-        try (Connection conn = DBConnection.getInstance().getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(query)) {
+        try (PreparedStatement pstmt = conn.prepareStatement(query)) {
 
-            pstmt.setInt(1, idPlaylist);
+            pstmt.setLong(1, idPlaylist);
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
@@ -67,7 +66,7 @@ public class CollaborazioneDAOImpl implements CollaborazioneDAO {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Errore nella ricerca delle collaborazioni della playlist", e);
         }
         return collaborazioni;
     }
@@ -76,9 +75,9 @@ public class CollaborazioneDAOImpl implements CollaborazioneDAO {
     public List<Collaborazione> findByUtente(String matricola) {
         List<Collaborazione> collaborazioni = new ArrayList<>();
         String query = "SELECT * FROM Collaborazione WHERE matricola = ? ORDER BY dataInvito DESC";
+        Connection conn = DBConnection.getInstance().getConnection();
 
-        try (Connection conn = DBConnection.getInstance().getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(query)) {
+        try (PreparedStatement pstmt = conn.prepareStatement(query)) {
 
             pstmt.setString(1, matricola);
 
@@ -88,7 +87,7 @@ public class CollaborazioneDAOImpl implements CollaborazioneDAO {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Errore nella ricerca delle collaborazioni dell'utente", e);
         }
         return collaborazioni;
     }
@@ -107,7 +106,7 @@ public class CollaborazioneDAOImpl implements CollaborazioneDAO {
         // 2. Creiamo un oggetto PlaylistCondivisa "vuoto" e valorizziamo solo l'ID
         // Usa il costruttore appropriato se diverso (es. passando parametri nulli per titolo ecc.)
         PlaylistCondivisa playlist = new PlaylistCondivisa(
-                rs.getInt("idPlaylist"),
+                rs.getLong("idPlaylist"),
                 null, // titolo fittizio
                 null, // dataPubblicazione fittizia
                 null,  // descrizione fittizia

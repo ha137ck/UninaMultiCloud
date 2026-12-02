@@ -1,5 +1,6 @@
 package it.unina.uninamulticloud;
 
+import it.unina.uninamulticloud.util.DBConnection;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
@@ -9,9 +10,11 @@ public class App extends Application {
     public void start(Stage primaryStage) {
         SceneManager.getInstance().init(primaryStage);
         SceneManager.getInstance().switchScene("Login.fxml");
-        // Imposta la larghezza e l'altezza minima della finestra (es. 800x600)
-        primaryStage.setMinWidth(800);
-        primaryStage.setMinHeight(600);
+    }
+
+    @Override
+    public void stop() {
+        DBConnection.getInstance().closeConnection();
     }
 
     public static void main(String[] args) {

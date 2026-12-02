@@ -20,12 +20,12 @@ public class PlaylistDAOImpl implements PlaylistDAO {
             " FROM Playlist as p JOIN Utente as u ON p.matricola = u.matricola ";
 
     @Override
-    public Playlist findById(int idPlaylist) {
+    public Playlist findById(long idPlaylist) {
         Playlist playlist = null;
         String query = SELECT_BASE + " WHERE p.idPlaylist = ?";
         Connection conn = DBConnection.getInstance().getConnection();
         try (PreparedStatement pstmt = conn.prepareStatement(query)) {
-            pstmt.setInt(1, idPlaylist);
+            pstmt.setLong(1, idPlaylist);
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
                     playlist = mapResultSetToPlaylist(rs);
@@ -119,12 +119,12 @@ public class PlaylistDAOImpl implements PlaylistDAO {
         return lista;
     }
 
-    public void updateTitolo(int idPlaylist, String nuovoTitolo) {
+    public void updateTitolo(long idPlaylist, String nuovoTitolo) {
         String query = "UPDATE Playlist SET titolo = ? WHERE idPlaylist = ?";
         Connection conn = DBConnection.getInstance().getConnection();
         try (PreparedStatement pstmt = conn.prepareStatement(query)) {
             pstmt.setString(1, nuovoTitolo);
-            pstmt.setInt(2, idPlaylist);
+            pstmt.setLong(2, idPlaylist);
             pstmt.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Errore nella modifica del titolo della playlist", e);
@@ -132,12 +132,12 @@ public class PlaylistDAOImpl implements PlaylistDAO {
     }
 
     @Override
-    public void delete(int idPlaylist) {
+    public void delete(long idPlaylist) {
         String query = "DELETE FROM Playlist WHERE idPlaylist = ?";
         Connection conn = DBConnection.getInstance().getConnection();
         try (PreparedStatement pstmt = conn.prepareStatement(query)) {
 
-            pstmt.setInt(1, idPlaylist);
+            pstmt.setLong(1, idPlaylist);
             pstmt.executeUpdate();
 
         } catch (SQLException e) {

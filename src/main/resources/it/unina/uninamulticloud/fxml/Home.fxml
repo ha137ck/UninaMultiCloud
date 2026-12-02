@@ -18,7 +18,7 @@
 <?import javafx.scene.shape.Line?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="0.0" minWidth="0.0" prefHeight="720.0" prefWidth="1280.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unina.uninamulticloud.boundary.HomeBoundary">
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="0.0" minWidth="0.0" prefHeight="720.0" prefWidth="1280.0" stylesheets="@../css/style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unina.uninamulticloud.boundary.HomeBoundary">
 
     <left>
         <VBox prefHeight="720.0" prefWidth="279.0" spacing="10.0" style="-fx-padding: 30; -fx-border-color: lightgray; -fx-border-insets: 1; -fx-border-width: 0 1px 0 0;">
@@ -31,7 +31,7 @@
             </VBox.margin>
              </Label>
          <Line endX="112.5" startX="-100.0" />
-         <Button fx:id="cercaButton" layoutX="41.0" layoutY="181.0" maxWidth="Infinity" onMouseClicked="#onCerca" styleClass="sidebar-button" text="Cerca">
+         <Button fx:id="cercaButton" layoutX="41.0" layoutY="181.0" maxWidth="Infinity" onAction="#onCerca" styleClass="sidebar-button" text="Cerca">
             <graphic>
                <ImageView fitHeight="24.0" fitWidth="24.0" pickOnBounds="true" preserveRatio="true">
                   <image>
@@ -48,7 +48,7 @@
                   </image>
                </ImageView>
             </graphic></Button>
-            <Button fx:id="caricaElementoButton" maxWidth="Infinity" onMouseClicked="#onCaricaElemento" styleClass="sidebar-button" text="Carica Elemento">
+            <Button fx:id="caricaElementoButton" maxWidth="Infinity" onAction="#onCaricaElemento" styleClass="sidebar-button" text="Carica Elemento">
             <graphic>
                <ImageView fitHeight="24.0" fitWidth="22.0" pickOnBounds="true" preserveRatio="true">
                   <image>
@@ -71,9 +71,6 @@
     </left>
 
     <center>
-
-    </center>
-   <center>
       <BorderPane minWidth="0.0" BorderPane.alignment="CENTER">
          <center>
             <ScrollPane fitToWidth="true" minWidth="0.0" style="-fx-background-insets: 0;">

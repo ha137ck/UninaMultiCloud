@@ -13,7 +13,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<BorderPane prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unina.uninamulticloud.boundary.UploadElementoBoundary">
+<BorderPane prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unina.uninamulticloud.boundary.UploadElementoBoundary">
    <center>
       <VBox alignment="CENTER" prefHeight="720.0" prefWidth="1285.0" spacing="50.0" style="-fx-background-color: lightgray;" BorderPane.alignment="CENTER">
           <padding>
@@ -41,7 +41,7 @@
               </VBox>
 
               <VBox alignment="CENTER">
-               <Button fx:id="btnSelezionaCopertina" contentDisplay="TOP" mnemonicParsing="false" onAction="#onSelezionaCopertina" style="-fx-background-color: transparent;" styleClass="carica-button" stylesheets="@../css/style.css" text="Seleziona File *">
+               <Button fx:id="btnSelezionaCopertina" contentDisplay="TOP" mnemonicParsing="false" onAction="#onSelezionaCopertina" style="-fx-background-color: transparent;" styleClass="carica-button" stylesheets="@../css/style.css" text="Seleziona Copertina">
                   <graphic>
                      <ImageView fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
                         <image>
@@ -68,7 +68,7 @@
             <font>
                <Font size="14.0" />
             </font></Button>
-         <Label fx:id="errorLabel" prefHeight="18.0" prefWidth="201.0" text=" ">
+         <Label fx:id="errorLabel" alignment="CENTER" maxWidth="Infinity" prefHeight="18.0" text=" ">
             <VBox.margin>
                <Insets />
             </VBox.margin></Label>
@@ -82,7 +82,7 @@
          <children>
             <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0">
                <children>
-                  <Button mnemonicParsing="false" onMouseClicked="#onIndietro" prefHeight="41.0" prefWidth="120.0" style="text: white;" styleClass="profile-button" stylesheets="@../css/style.css" text="Indietro" textFill="WHITE">
+                  <Button mnemonicParsing="false" onAction="#onIndietro" prefHeight="41.0" prefWidth="120.0" styleClass="profile-action-button" stylesheets="@../css/style.css" text="Indietro" textFill="WHITE">
                      <font>
                         <Font size="20.0" />
                      </font>

@@ -14,5 +14,5 @@ public interface ModificaDAO {
      * Recupera lo storico di tutte le modifiche fatte a una specifica playlist,
      * ordinate dalla più recente alla più vecchia.
      */
-    List<Modifica> findByPlaylist(int idPlaylist);
+    List<Modifica> findByPlaylist(long idPlaylist);
 }

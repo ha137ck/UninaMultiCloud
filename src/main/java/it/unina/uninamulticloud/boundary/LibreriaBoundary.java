@@ -1,6 +1,7 @@
 package it.unina.uninamulticloud.boundary;
 
 import it.unina.uninamulticloud.SceneManager;
+import it.unina.uninamulticloud.control.AutenticazioneControl;
 import it.unina.uninamulticloud.control.ElementoMultimedialeControl;
 import it.unina.uninamulticloud.entity.Audio;
 import it.unina.uninamulticloud.entity.ElementoMultimediale;
@@ -39,6 +40,12 @@ public class LibreriaBoundary {
 
     //Chiamato al caricamento della pagina da FxmlLoader
     @FXML public void initialize() {
+        if (AutenticazioneControl.getInstance().getUtenteLoggato() == null) {
+            System.out.println("Accesso negato, reindirizzamento alla schermata di login...");
+            SceneManager.getInstance().switchScene("Login.fxml");
+            return;
+        }
+
         //ogni colonna ricava il testo da mostrare a partire da un elemento
         colTitolo.setCellValueFactory(riga -> new SimpleStringProperty(riga.getValue().getTitolo()));
         colTipo.setCellValueFactory(riga -> new SimpleStringProperty(

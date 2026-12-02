@@ -121,18 +121,36 @@ public class ElementoMultimedialeDAOImpl implements ElementoMultimedialeDAO {
 
     @Override
     public List<ElementoMultimediale> findByTipologiaPlaylist(String tipoPlaylist, Utente utenteLoggato) throws SQLException {
-        // Estrae gli elementi associati a playlist di una determinata tipologia tramite doppia JOIN
-        //PERCHé USA UNA DOPPIA JOIN?
-        String sql = "SELECT DISTINCT e.*, EXTRACT(EPOCH FROM e.durata) AS durata_sec, u.username, u.nome, u.cognome " +
+        String tipo = tipoPlaylist.toLowerCase();
+        if (!"pubblica".equals(tipo) && utenteLoggato == null) {
+            throw new IllegalArgumentException("Utente loggato necessario per playlist private o condivise.");
+        }
+
+        StringBuilder sql = new StringBuilder(
+                "SELECT DISTINCT e.*, EXTRACT(EPOCH FROM e.durata) AS durata_sec, u.username, u.nome, u.cognome " +
                 "FROM ElementoMultimediale e " +
                 "JOIN Composizione c ON e.idElementoMultimediale = c.idElementoMultimediale " +
                 "JOIN Playlist p ON c.idPlaylist = p.idPlaylist " +
                 "LEFT JOIN Utente u ON e.matricola = u.matricola " +
-                "WHERE p.tipo = ?::TIPO_PLAYLIST " +
-                "ORDER BY e.idElementoMultimediale DESC";
-        return executeQueryList(sql, statement ->
-                statement.setString(1, tipoPlaylist.toLowerCase())
-        );
+                "WHERE p.tipo = ?::TIPO_PLAYLIST ");
+
+        if ("privata".equals(tipo)) {
+            sql.append("AND p.matricola = ? ");
+        } else if ("condivisa".equals(tipo)) {
+            sql.append("AND (p.matricola = ? OR EXISTS (" +
+                    "SELECT 1 FROM Collaborazione col WHERE col.idPlaylist = p.idPlaylist AND col.matricola = ?)) ");
+        }
+        sql.append("ORDER BY e.idElementoMultimediale DESC");
+
+        return executeQueryList(sql.toString(), statement -> {
+            statement.setString(1, tipo);
+            if ("privata".equals(tipo)) {
+                statement.setString(2, utenteLoggato.getMatricola());
+            } else if ("condivisa".equals(tipo)) {
+                statement.setString(2, utenteLoggato.getMatricola());
+                statement.setString(3, utenteLoggato.getMatricola());
+            }
+        });
     }
 
     @Override

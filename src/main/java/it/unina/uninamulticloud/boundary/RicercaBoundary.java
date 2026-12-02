@@ -80,9 +80,15 @@ public class RicercaBoundary {
             elementiObservableList = FXCollections.observableArrayList(risultatiList);
             risultatiTableView.setItems(elementiObservableList);
 
+            messaggioLabel.setStyle("-fx-text-fill: #0F172A;");
             messaggioLabel.setText("Trovati " + risultatiList.size() + " elementi.");
         }
+        catch (IllegalArgumentException e) {
+            messaggioLabel.setStyle("-fx-text-fill: red;");
+            messaggioLabel.setText(e.getMessage());
+        }
         catch (SQLException e) {
+            messaggioLabel.setStyle("-fx-text-fill: red;");
             messaggioLabel.setText("Errore durante la ricerca: " + e.getMessage());
         }
     }

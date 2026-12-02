@@ -13,7 +13,6 @@ public class AutenticazioneControl {
 
     private UtenteDAO utenteDAO;
     private UniversitaDAO universitaDAO;
-    private static Utente utenteLoggato; // Variabile per memorizzare l'utente loggato
 
     private AutenticazioneControl() {
         this.utenteDAO = new UtenteDAOImpl();
@@ -44,7 +43,7 @@ public class AutenticazioneControl {
 
         if (utenteTrovato != null && utenteTrovato.getPassword().equals(password)) {
 
-            utenteLoggato = utenteTrovato;
+            SessionManager.login(utenteTrovato);
             return null; // Nessun errore
 
         } else {
@@ -87,10 +86,11 @@ public class AutenticazioneControl {
     }
 
     public Utente getUtenteLoggato() {
-        return utenteLoggato;
+        return SessionManager.getUtenteLoggato();
     }
 
     public String getMessaggioBenvenuto() {
+        Utente utenteLoggato = getUtenteLoggato();
         if (utenteLoggato == null) {
             return "Errore: utente non loggato.";
         }
@@ -106,7 +106,7 @@ public class AutenticazioneControl {
     }
 
     public void logout() {
-        utenteLoggato = null;
+        SessionManager.logout();
     }
 
 }

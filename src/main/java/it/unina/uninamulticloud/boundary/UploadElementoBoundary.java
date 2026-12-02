@@ -64,21 +64,27 @@ public class UploadElementoBoundary {
         String titolo = txtTitolo.getText();
         String descrizione = txtDescrizione.getText();
 
-        if(titolo.isEmpty() || fileSelezionato == null){ showError("Inserisci tutti i campi obbligatori."); }
+        if (titolo.isBlank() || fileSelezionato == null) {
+            showError("Inserisci tutti i campi obbligatori.");
+            return;
+        }
 
-        try{
+        try {
             //Passo i dati al controller
-            elementoControl.caricaElemento(titolo, descrizione, fileSelezionato, copertinaSelezionata);
+            elementoControl.caricaElemento(titolo.trim(), descrizione, fileSelezionato, copertinaSelezionata);
 
-            //Pulisco i campi
+            //Pulisco i campi e resetto i file selezionati
             txtTitolo.clear();
             txtDescrizione.clear();
-            lblNomeFile.setText("");
-            lblNomeCopertina.setText("");
+            fileSelezionato = null;
+            copertinaSelezionata = null;
+            lblNomeFile.setText("Nessun file selezionato");
+            lblNomeCopertina.setText("Nessuna copertina selezionata");
 
             showSuccess();
-        }
-        catch(Exception e){
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            showError(e.getMessage());
+        } catch (Exception e) {
             e.printStackTrace();
             showError("Errore durante il caricamento");
         }

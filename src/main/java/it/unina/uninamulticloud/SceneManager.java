@@ -49,10 +49,13 @@ public class SceneManager {
             // 1. Carica il file FXML esattamente come lo vedi su SceneBuilder
             Parent root = FXMLLoader.load(fxmlLocation);
 
-            // 2. Crea la scena passando direttamente il tuo root (lo StackPane)
-            Scene scene = new Scene(root, BASE_WIDTH, BASE_HEIGHT);
-
-            primaryStage.setScene(scene);
+            // 2. Riutilizza la scena esistente se già creata, preservando le dimensioni scelte dall'utente
+            if (primaryStage.getScene() == null) {
+                Scene scene = new Scene(root, BASE_WIDTH, BASE_HEIGHT);
+                primaryStage.setScene(scene);
+            } else {
+                primaryStage.getScene().setRoot(root);
+            }
             primaryStage.show();
 
         } catch (IOException e) {

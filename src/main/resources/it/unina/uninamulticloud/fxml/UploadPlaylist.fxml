@@ -6,7 +6,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<BorderPane prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unina.uninamulticloud.boundary.PlaylistBoundary">
+<BorderPane prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unina.uninamulticloud.boundary.PlaylistBoundary">
     <center>
         <VBox alignment="CENTER" prefHeight="635.0" prefWidth="1398.0" spacing="20.0" style="-fx-background-color: lightgrey;" BorderPane.alignment="CENTER">
             <padding>
@@ -110,7 +110,7 @@
             <VBox.margin>
                <Insets />
             </VBox.margin></Button>
-            <Label fx:id="messaggioLabel" prefHeight="18.0" prefWidth="201.0" text=" ">
+            <Label fx:id="messaggioLabel" alignment="CENTER" maxWidth="Infinity" prefHeight="18.0" text=" ">
                 <VBox.margin>
                     <Insets bottom="-50.0" />
                 </VBox.margin></Label>
@@ -124,7 +124,7 @@
          <children>
             <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0">
                <children>
-                      <Button mnemonicParsing="false" onAction="#onIndietro" prefHeight="43.0" prefWidth="121.0" style="text: white;" styleClass="profile-button" stylesheets="@../css/style.css" text="Indietro" textFill="WHITE">
+                      <Button mnemonicParsing="false" onAction="#onIndietro" prefHeight="43.0" prefWidth="121.0" styleClass="profile-action-button" stylesheets="@../css/style.css" text="Indietro" textFill="WHITE">
                           <font>
                               <Font size="20.0" />
                           </font>

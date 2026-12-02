@@ -1,113 +1,241 @@
-/* --- STILE GENERALE PER ENTRAMBI I CAMPI --- */
-.combo-box, .date-picker {
-    -fx-background-color: white;
-    -fx-border-color: #d1d5db; /* Grigio chiaro elegante */
+/* ==========================================================================
+   UNINAMULTICLOUD - STYLESHEET PRINCIPALE
+   Indice sezioni:
+     1. Controlli Form Base (ComboBox, DatePicker, TextField, TextArea)
+     2. Sidebar & Navigazione
+     3. Bottoni (Profilo, Azioni, Logout, Back, Carica, Crea, Cerca, Amici)
+     4. Ricerca & Filtri (Ricerca.fxml)
+     5. Tabelle (TableView - Libreria / Ricerca)
+     6. Media Card (Home / MediaCard.fxml)
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. CONTROLLI FORM BASE (ComboBox, DatePicker, TextField, TextArea)
+   ========================================================================== */
+
+.combo-box,
+.date-picker {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D1D5DB;
     -fx-border-radius: 4px;
     -fx-background-radius: 4px;
     -fx-padding: 2px;
 }
 
-/* Effetto quando passi sopra col mouse */
-.combo-box:hover, .date-picker:hover {
-    -fx-border-color: #9ca3af;
+.combo-box:hover,
+.date-picker:hover {
+    -fx-border-color: #9CA3AF;
 }
 
-/* Effetto quando clicchi sul campo (Focus) */
-.combo-box:focused, .date-picker:focused {
-    -fx-border-color: #3b82f6; /* Blu moderno tipo Tailwind/Bootstrap */
+.combo-box:focused,
+.date-picker:focused {
+    -fx-border-color: #3B82F6;
     -fx-border-width: 2px;
 }
 
-/* --- DETTAGLI COMBOBOX --- */
-/* Rende il pulsante della freccia piatto e pulito */
-.combo-box .arrow-button {
-    -fx-background-color: transparent;
-}
-.combo-box .arrow {
-    -fx-background-color: black; /* Freccetta grigio scuro */
-}
-
+.combo-box .arrow-button,
 .date-picker .arrow-button {
     -fx-background-color: transparent;
 }
 
-.date-picker .arrow{
-    -fx-background-color: black;
+.combo-box .arrow,
+.date-picker .arrow {
+    -fx-background-color: #000000;
 }
 
-/* --- DETTAGLI DATEPICKER --- */
-/* Pulisce il campo di testo interno al DatePicker */
 .date-picker > .text-field {
     -fx-background-color: transparent;
     -fx-padding: 5px;
 }
 
-/* ==========================================
-   STILE BOTTONI SIDEBAR (Menu a sinistra)
-   ========================================== */
-.sidebar-button {
-    /* Layout & Dimensioni UX */
-    -fx-min-height: 40px;               /* Dimensione ideale per il target del click */
-    -fx-alignment: CENTER-LEFT;         /* Allineamento a sinistra, standard per i menu */
-    -fx-padding: 0 16px;                /* Spazio interno laterale proporzionato */
-    -fx-background-radius: 8px;         /* Angoli leggermente arrotondati (più morbidi) */
+/* TextField e PasswordField */
+.text-field {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1.5px;
+    -fx-pref-height: 40px;
+    -fx-padding: 0 14px;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #0F172A;
+    -fx-prompt-text-fill: #94A3B8;
+    -fx-highlight-fill: #E0F2FE;
+    -fx-highlight-text-fill: #003B73;
+}
 
-    /* Colori e Tipografia */
-    -fx-background-color: transparent;  /* Fondo trasparente di base per un look pulito */
-    -fx-text-fill: #64748b;             /* Testo grigio discreto per elementi non attivi */
+.text-field:hover {
+    -fx-border-color: #94A3B8;
+}
+
+.text-field:focused {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #003B73;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 59, 115, 0.14), 10, 0, 0, 2);
+}
+
+/* TextArea (es. Descrizione) */
+.text-area {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1.5px;
+    -fx-padding: 2px;
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #0F172A;
+    -fx-prompt-text-fill: #94A3B8;
+    -fx-highlight-fill: #E0F2FE;
+    -fx-highlight-text-fill: #003B73;
+}
+
+.text-area:hover {
+    -fx-border-color: #94A3B8;
+}
+
+.text-area:focused {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #003B73;
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 59, 115, 0.14), 10, 0, 0, 2);
+}
+
+.text-area .scroll-pane,
+.text-area .scroll-pane .viewport {
+    -fx-background-color: transparent;
+}
+
+.text-area .content {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8px;
+    -fx-padding: 10px 12px;
+}
+
+.text-area .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 8px;
+}
+
+.text-area .scroll-bar:vertical .track {
+    -fx-background-color: transparent;
+}
+
+.text-area .scroll-bar:vertical .thumb {
+    -fx-background-color: #CBD5E1;
+    -fx-background-radius: 6px;
+}
+
+.text-area .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: #94A3B8;
+}
+
+.text-area .scroll-bar .increment-button,
+.text-area .scroll-bar .decrement-button {
+    -fx-padding: 0;
+    -fx-pref-height: 0;
+    -fx-pref-width: 0;
+}
+
+/* Stato disabilitato (campi in sola lettura) */
+.text-field:disabled,
+.text-area:disabled {
+    -fx-opacity: 1.0;
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #E2E8F0;
+    -fx-text-fill: #64748B;
+}
+
+.text-area:disabled .content {
+    -fx-background-color: #F8FAFC;
+}
+
+/* Evidenziazione errore di validazione */
+.input-error {
+    -fx-border-color: #DC2626;
+}
+
+.input-error:focused {
+    -fx-effect: dropshadow(three-pass-box, rgba(220, 38, 38, 0.14), 10, 0, 0, 2);
+}
+
+
+/* ==========================================================================
+   2. SIDEBAR & NAVIGAZIONE
+   ========================================================================== */
+
+.sidebar-button {
+    -fx-min-height: 40px;
+    -fx-alignment: CENTER-LEFT;
+    -fx-padding: 0 16px;
+    -fx-background-radius: 8px;
+    -fx-background-color: transparent;
+    -fx-text-fill: #64748B;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
-
     -fx-cursor: hand;
 }
 
-/* Hover: Feedback visivo chiaro ma non invasivo */
 .sidebar-button:hover {
-    -fx-background-color: #f1f5f9;
-    -fx-text-fill: #0f172a;
+    -fx-background-color: #F1F5F9;
+    -fx-text-fill: #0F172A;
 }
 
-/* Pressed: Sensazione di pressione al click */
 .sidebar-button:pressed {
-    -fx-background-color: #e2e8f0;
+    -fx-background-color: #E2E8F0;
 }
 
-/* ==========================================
-   STILE BOTTONE PROFILO (In alto a destra)
-   ========================================== */
+
+/* ==========================================================================
+   3. BOTTONI
+   ========================================================================== */
+
+/* Bottone Profilo compatto (Header Home / Popup) */
 .profile-button {
-    -fx-background-color: black;
-    -fx-border-color: black;
+    -fx-background-color: #0F172A;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 16px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.profile-button:hover {
+    -fx-background-color: #1E293B;
+}
+
+/* Bottone Azione scuro con bordo (MioProfilo / Schermate Upload) */
+.profile-action-button {
+    -fx-background-color: #000000;
+    -fx-border-color: #000000;
     -fx-border-width: 2px;
     -fx-border-radius: 4px;
     -fx-background-radius: 7px;
-    -fx-text-fill: white;
+    -fx-text-fill: #FFFFFF;
     -fx-font-weight: bold;
     -fx-font-size: 16px;
     -fx-cursor: hand;
     -fx-padding: 6px 16px;
 }
 
-.profile-button:hover {
-    -fx-background-color: black;
-    -fx-text-fill: white;
+.profile-action-button:hover {
+    -fx-background-color: #000000;
+    -fx-text-fill: #FFFFFF;
 }
 
-.profile-button:pressed {
-    -fx-background-color: black;
-    -fx-border-color: white;
+.profile-action-button:pressed {
+    -fx-background-color: #000000;
+    -fx-border-color: #FFFFFF;
 }
 
-/* ==========================================
-   STILE BOTTONE LOGOUT (In alto a destra)
-   ========================================== */
+/* Bottone Logout */
 .logout-button {
     -fx-background-color: crimson;
     -fx-border-color: crimson;
     -fx-border-width: 2px;
     -fx-border-radius: 4px;
     -fx-background-radius: 7px;
-    -fx-text-fill: white;
+    -fx-text-fill: #FFFFFF;
     -fx-font-weight: bold;
     -fx-font-size: 16px;
     -fx-cursor: hand;
@@ -116,24 +244,22 @@
 
 .logout-button:hover {
     -fx-background-color: crimson;
-    -fx-text-fill: white;
+    -fx-text-fill: #FFFFFF;
 }
 
 .logout-button:pressed {
     -fx-background-color: crimson;
-    -fx-border-color: white;
+    -fx-border-color: #FFFFFF;
 }
 
-/* ==========================================
-   STILE BOTTONE BACK MINI
-   ========================================== */
+/* Bottone Back Mini */
 .back-button {
-    -fx-background-color: black;
-    -fx-border-color: black;
+    -fx-background-color: #000000;
+    -fx-border-color: #000000;
     -fx-border-width: 2px;
     -fx-border-radius: 4px;
     -fx-background-radius: 7px;
-    -fx-text-fill: white;
+    -fx-text-fill: #FFFFFF;
     -fx-font-weight: bold;
     -fx-font-size: 1px;
     -fx-cursor: hand;
@@ -141,25 +267,23 @@
 }
 
 .back-button:hover {
-    -fx-background-color: black;
-    -fx-text-fill: white;
+    -fx-background-color: #000000;
+    -fx-text-fill: #FFFFFF;
 }
 
 .back-button:pressed {
-    -fx-background-color: black;
-    -fx-border-color: white;
+    -fx-background-color: #000000;
+    -fx-border-color: #FFFFFF;
 }
 
-/* ==========================================
-   STILE BOTTONE BACK (Generico)
-   ========================================== */
+/* Bottone Back Generico */
 .backgen-button {
-    -fx-background-color: black;
-    -fx-border-color: black;
+    -fx-background-color: #000000;
+    -fx-border-color: #000000;
     -fx-border-width: 2px;
     -fx-border-radius: 4px;
     -fx-background-radius: 7px;
-    -fx-text-fill: white;
+    -fx-text-fill: #FFFFFF;
     -fx-font-weight: bold;
     -fx-font-size: 12px;
     -fx-cursor: hand;
@@ -167,25 +291,23 @@
 }
 
 .backgen-button:hover {
-    -fx-background-color: black;
-    -fx-text-fill: white;
+    -fx-background-color: #000000;
+    -fx-text-fill: #FFFFFF;
 }
 
 .backgen-button:pressed {
-    -fx-background-color: black;
-    -fx-border-color: white;
+    -fx-background-color: #000000;
+    -fx-border-color: #FFFFFF;
 }
 
-/* ==========================================
-   STILE BOTTONE CARICAMENTO (Gnerico)
-   ========================================== */
+/* Bottone Caricamento File / Copertina */
 .carica-button {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
     -fx-border-width: 2px;
     -fx-border-radius: 4px;
     -fx-background-radius: 7px;
-    -fx-text-fill: black;
+    -fx-text-fill: #000000;
     -fx-font-weight: bold;
     -fx-font-size: 14px;
     -fx-cursor: hand;
@@ -193,42 +315,38 @@
 }
 
 .carica-button:hover {
-    -fx-background-color: white;
-    -fx-text-fill: black;
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #000000;
 }
 
 .carica-button:pressed {
-    -fx-background-color: white;
-    -fx-border-color: black;
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #000000;
 }
 
-/* ==========================================
-   STILE BOTTONE CREAZIONE (Gnerico)
-   ========================================== */
+/* Bottone Creazione */
 .crea-button {
-    -fx-background-color: black;
-    -fx-border-color: black;
+    -fx-background-color: #000000;
+    -fx-border-color: #000000;
     -fx-border-width: 2px;
     -fx-border-radius: 4px;
     -fx-background-radius: 7px;
-    -fx-text-fill: white;
-    -fx-font-weight: regular;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: normal;
     -fx-cursor: hand;
 }
 
 .crea-button:hover {
-    -fx-background-color: black;
-    -fx-text-fill: white;
+    -fx-background-color: #000000;
+    -fx-text-fill: #FFFFFF;
 }
 
 .crea-button:pressed {
-    -fx-background-color: black;
-    -fx-border-color: white;
+    -fx-background-color: #000000;
+    -fx-border-color: #FFFFFF;
 }
 
-/* ==========================================
-   STILE BOTTONE CERCA (Ricerca)
-   ========================================== */
+/* Bottone Cerca */
 .cerca-button {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
@@ -250,12 +368,29 @@
 .cerca-button:pressed {
     -fx-background-color: grey;
     -fx-border-color: grey;
-    -fx-text-fill: black;
+    -fx-text-fill: #000000;
 }
 
-/* =========================================
-   BARRA DI RICERCA (Ricerca.fxml)
-   ========================================= */
+/* Bottone Amici */
+.amici-button {
+    -fx-background-color: #0284C7;
+    -fx-text-fill: #0F172A;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 8px 16px;
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.amici-button:hover {
+    -fx-background-color: #0369A1;
+    -fx-text-fill: #FFFFFF;
+}
+
+
+/* ==========================================================================
+   4. RICERCA & FILTRI (Ricerca.fxml)
+   ========================================================================== */
 
 #barraRicercaTextField {
     -fx-background-color: #FFFFFF;
@@ -280,10 +415,6 @@
     -fx-border-color: #003B73;
     -fx-effect: dropshadow(three-pass-box, rgba(0, 59, 115, 0.14), 10, 0, 0, 2);
 }
-
-/* =========================================
-   COMBOBOX FILTRI (Ricerca.fxml)
-   ========================================= */
 
 .filter-combo,
 #filtriBox .combo-box {
@@ -314,7 +445,6 @@
     -fx-effect: dropshadow(three-pass-box, rgba(0, 59, 115, 0.14), 10, 0, 0, 2);
 }
 
-/* Testo mostrato nella barra chiusa */
 .filter-combo .list-cell,
 #filtriBox .combo-box .list-cell {
     -fx-background-color: transparent;
@@ -323,7 +453,6 @@
     -fx-padding: 0 4px;
 }
 
-/* Freccia del menu a tendina */
 .filter-combo .arrow-button,
 #filtriBox .combo-box .arrow-button {
     -fx-background-color: transparent;
@@ -342,7 +471,6 @@
     -fx-background-color: #003B73;
 }
 
-/* Tendina aperta (Popup) */
 .filter-combo .combo-box-popup .list-view,
 #filtriBox .combo-box .combo-box-popup .list-view {
     -fx-background-color: #FFFFFF;
@@ -374,12 +502,13 @@
 #filtriBox .combo-box .combo-box-popup .list-cell:filled:selected {
     -fx-background-color: #E0F2FE;
     -fx-text-fill: #003B73;
-    -fx-font-weight: regular;
+    -fx-font-weight: normal;
 }
 
-/* =========================================
-   TABLEVIEW MODERNA (Libreria / Ricerca)
-   ========================================= */
+
+/* ==========================================================================
+   5. TABELLE (TableView - Libreria / Ricerca)
+   ========================================================================== */
 
 .table-view {
     -fx-background-color: #FFFFFF;
@@ -397,7 +526,6 @@
     -fx-border-color: #CBD5E1;
 }
 
-/* Intestazione colonne (Header) */
 .table-view .column-header-background {
     -fx-background-color: #F8FAFC;
     -fx-background-radius: 11px 11px 0 0;
@@ -421,12 +549,10 @@
     -fx-padding: 0 14px;
 }
 
-/* Freccia ordinamento colonne */
 .table-view .column-header .arrow {
     -fx-background-color: #003B73;
 }
 
-/* Righe della tabella */
 .table-view .table-row-cell {
     -fx-background-color: #FFFFFF;
     -fx-border-color: transparent transparent #F1F5F9 transparent;
@@ -450,7 +576,6 @@
     -fx-background-color: #E0F2FE;
 }
 
-/* Celle interne */
 .table-view .table-cell {
     -fx-text-fill: #1E293B;
     -fx-font-size: 13.5px;
@@ -464,13 +589,11 @@
     -fx-font-weight: bold;
 }
 
-/* Classe di utilità per centrare colonne specifiche (es. Durata, immagine) */
 .table-view .col-center,
 .table-view .col-center .label {
     -fx-alignment: CENTER;
 }
 
-/* Placeholder (tabella vuota) */
 .table-view .placeholder {
     -fx-background-color: transparent;
 }
@@ -481,14 +604,11 @@
     -fx-font-weight: normal;
 }
 
-/* Scrollbar sottili e pulite */
 .table-view .scroll-bar:vertical,
-.table-view .scroll-bar:horizontal {
-    -fx-background-color: transparent;
-}
-
+.table-view .scroll-bar:horizontal,
 .table-view .scroll-bar:vertical .track,
-.table-view .scroll-bar:horizontal .track {
+.table-view .scroll-bar:horizontal .track,
+.table-view .corner {
     -fx-background-color: transparent;
 }
 
@@ -510,164 +630,15 @@
     -fx-pref-width: 0;
 }
 
-.table-view .corner {
-    -fx-background-color: transparent;
-}
 
-/* =========================================
-   CAMPI DI TESTO & TEXTAREA GENERICI
-   ========================================= */
+/* ==========================================================================
+   6. MEDIA CARD (Home / MediaCard.fxml)
+   ========================================================================== */
 
-/* Applicato automaticamente a tutti i TextField e PasswordField */
-.text-field {
-    -fx-background-color: #FFFFFF;
-    -fx-background-radius: 10px;
-    -fx-border-color: #CBD5E1;
-    -fx-border-radius: 10px;
-    -fx-border-width: 1.5px;
-    -fx-pref-height: 40px;
-    -fx-padding: 0 14px;
-    -fx-font-size: 13.5px;
-    -fx-text-fill: #0F172A;
-    -fx-prompt-text-fill: #94A3B8;
-    -fx-highlight-fill: #E0F2FE;
-    -fx-highlight-text-fill: #003B73;
-}
-
-.text-field:hover {
-    -fx-border-color: #94A3B8;
-}
-
-.text-field:focused {
-    -fx-background-color: #FFFFFF;
-    -fx-border-color: #003B73;
-    -fx-effect: dropshadow(three-pass-box, rgba(0, 59, 115, 0.14), 10, 0, 0, 2);
-}
-
-/* Applicato automaticamente a tutte le TextArea (es. Descrizione) */
-.text-area {
-    -fx-background-color: #FFFFFF;
-    -fx-background-radius: 10px;
-    -fx-border-color: #CBD5E1;
-    -fx-border-radius: 10px;
-    -fx-border-width: 1.5px;
-    -fx-padding: 2px;
-    -fx-font-size: 13.5px;
-    -fx-text-fill: #0F172A;
-    -fx-prompt-text-fill: #94A3B8;
-    -fx-highlight-fill: #E0F2FE;
-    -fx-highlight-text-fill: #003B73;
-}
-
-.text-area:hover {
-    -fx-border-color: #94A3B8;
-}
-
-.text-area:focused {
-    -fx-background-color: #FFFFFF;
-    -fx-border-color: #003B73;
-    -fx-effect: dropshadow(three-pass-box, rgba(0, 59, 115, 0.14), 10, 0, 0, 2);
-}
-
-/* Nodi interni della TextArea (necessari per evitare il doppio bordo grigio di default) */
-.text-area .scroll-pane,
-.text-area .scroll-pane .viewport {
-    -fx-background-color: transparent;
-}
-
-.text-area .content {
-    -fx-background-color: #FFFFFF;
-    -fx-background-radius: 8px;
-    -fx-padding: 10px 12px;
-}
-
-/* Scrollbar interna della TextArea */
-.text-area .scroll-bar:vertical {
-    -fx-background-color: transparent;
-    -fx-pref-width: 8px;
-}
-
-.text-area .scroll-bar:vertical .track {
-    -fx-background-color: transparent;
-}
-
-.text-area .scroll-bar:vertical .thumb {
-    -fx-background-color: #CBD5E1;
-    -fx-background-radius: 6px;
-}
-
-.text-area .scroll-bar:vertical .thumb:hover {
-    -fx-background-color: #94A3B8;
-}
-
-.text-area .scroll-bar .increment-button,
-.text-area .scroll-bar .decrement-button {
-    -fx-padding: 0;
-    -fx-pref-height: 0;
-    -fx-pref-width: 0;
-}
-
-/* Stato disabilitato (es. campi in sola lettura nella schermata profilo) */
-.text-field:disabled,
-.text-area:disabled {
-    -fx-opacity: 1.0;
-    -fx-background-color: #F8FAFC;
-    -fx-border-color: #E2E8F0;
-    -fx-text-fill: #64748B;
-}
-
-.text-area:disabled .content {
-    -fx-background-color: #F8FAFC;
-}
-
-/* Classe opzionale per evidenziare un campo con errore di validazione */
-.input-error {
-    -fx-border-color: #DC2626;
-}
-
-.input-error:focused {
-    -fx-effect: dropshadow(three-pass-box, rgba(220, 38, 38, 0.14), 10, 0, 0, 2);
-}
-
-/* =========================================
-   HOME: CARD MULTIMEDIALI & BOTTONI HEADER
-   ========================================= */
-
-.profile-button {
-    -fx-background-color: #0F172A;
-    -fx-text-fill: #FFFFFF;
-    -fx-font-size: 13px;
-    -fx-font-weight: bold;
-    -fx-padding: 8px 16px;
-    -fx-background-radius: 8px;
-    -fx-cursor: hand;
-}
-
-.profile-button:hover {
-    -fx-background-color: #1E293B;
-}
-
-.amici-button {
-    -fx-background-color: #0284C7;
-    -fx-text-fill: #0F172A;
-    -fx-font-size: 13px;
-    -fx-font-weight: bold;
-    -fx-padding: 8px 16px;
-    -fx-background-radius: 8px;
-    -fx-cursor: hand;
-}
-
-.amici-button:hover {
-    -fx-background-color: #0369A1;
-    -fx-text-fill: #FFFFFF;
-}
-
-/* Card contenitore */
 .media-card {
     -fx-cursor: hand;
 }
 
-/* Riquadro quadrato con gradiente grigio di fallback (quando manca la copertina) */
 .media-card-cover {
     -fx-background-color: linear-gradient(to bottom, #A1A1AA, #71717A);
     -fx-background-radius: 12px;
@@ -678,7 +649,6 @@
     -fx-effect: dropshadow(three-pass-box, rgba(0, 59, 115, 0.22), 14, 0, 0, 5);
 }
 
-/* Testo in alto a sinistra dentro la card ("Elemento", "Album", "Playlist") */
 .media-card-badge {
     -fx-text-fill: #FFFFFF;
     -fx-font-size: 17px;
@@ -686,7 +656,6 @@
     -fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.45), 6, 0, 0, 1);
 }
 
-/* Triangolo Play in basso a destra */
 .media-card-play {
     -fx-text-fill: #0F172A;
     -fx-font-size: 13px;
@@ -700,7 +669,6 @@
     -fx-text-fill: #003B73;
 }
 
-/* Titolo e descrizione sotto la card */
 .media-card-title {
     -fx-font-size: 14px;
     -fx-font-weight: bold;

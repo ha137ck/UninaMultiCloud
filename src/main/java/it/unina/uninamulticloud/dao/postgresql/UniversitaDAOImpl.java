@@ -26,7 +26,7 @@ public class UniversitaDAOImpl implements UniversitaDAO {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Errore nella ricerca dell'università", e);
         }
 
         return universita;
@@ -46,7 +46,7 @@ public class UniversitaDAOImpl implements UniversitaDAO {
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Errore nel recupero delle università", e);
         }
 
         return listaUniversita;
@@ -73,7 +73,7 @@ public class UniversitaDAOImpl implements UniversitaDAO {
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Errore nel salvataggio dell'università", e);
         }
     }
 

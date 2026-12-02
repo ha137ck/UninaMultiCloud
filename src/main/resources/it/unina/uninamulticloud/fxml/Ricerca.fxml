@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
@@ -13,7 +14,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane minHeight="0.0" minWidth="0.0" prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unina.uninamulticloud.boundary.RicercaBoundary">
+<BorderPane minHeight="0.0" minWidth="0.0" prefHeight="720.0" prefWidth="1280.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.unina.uninamulticloud.boundary.RicercaBoundary">
     <top>
         <HBox alignment="CENTER" minWidth="0.0" prefHeight="150.0" prefWidth="1280.0" spacing="12.0" BorderPane.alignment="CENTER">
             <padding>
@@ -79,8 +80,15 @@
             <TableColumn fx:id="durataTableColumn" prefWidth="200.0" text="Durata" />
          </columns>
          <BorderPane.margin>
-            <Insets bottom="20.0" left="20.0" right="20.0" />
+            <Insets bottom="10.0" left="20.0" right="20.0" />
          </BorderPane.margin>
       </TableView>
    </center>
+   <bottom>
+      <Label fx:id="messaggioLabel" alignment="CENTER" maxWidth="Infinity" BorderPane.alignment="CENTER">
+         <padding>
+            <Insets bottom="14.0" left="20.0" right="20.0" top="4.0" />
+         </padding>
+      </Label>
+   </bottom>
 </BorderPane>

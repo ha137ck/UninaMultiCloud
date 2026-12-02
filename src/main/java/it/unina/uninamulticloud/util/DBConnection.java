@@ -66,7 +66,7 @@ public class DBConnection {
         } catch (SQLException e) {
             throw new RuntimeException("Errore nel controllo dello stato della connessione", e);
         }
-        return getInstance().connection;
+        return this.connection;
     }
 
     public void closeConnection() {
