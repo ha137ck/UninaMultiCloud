@@ -9,6 +9,12 @@ public interface PlaylistDAO {
 
     List<Playlist> findByProprietario(String matricola);
 
+    /** Playlist visibili a {@code matricolaUtente} (pubbliche, proprie, condivise con lui) il cui titolo contiene il testo. */
+    List<Playlist> findVisibiliByTitolo(String titolo, String matricolaUtente);
+
+    /** Come sopra, ma per matricola o username del proprietario. */
+    List<Playlist> findVisibiliByAutore(String matricolaOrUsername, String matricolaUtente);
+
     void save(Playlist playlist, String matricolaProprietario);
 
     void delete(long idPlaylist);

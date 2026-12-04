@@ -89,7 +89,7 @@
          <padding>
             <Insets bottom="14.0" left="20.0" right="20.0" top="4.0" />
          </padding>
-         <Button onAction="#onAggiungiAPlaylist" text="Aggiungi a playlist" />
+         <Button onAction="#onAggiungiAPlaylist" styleClass="profile-action-button" stylesheets="@../css/style.css" text="Aggiungi a playlist" />
          <Label fx:id="messaggioLabel" alignment="CENTER" maxWidth="Infinity" />
       </VBox>
    </bottom>

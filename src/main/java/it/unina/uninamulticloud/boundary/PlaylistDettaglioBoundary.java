@@ -5,14 +5,21 @@ import it.unina.uninamulticloud.control.AutenticazioneControl;
 import it.unina.uninamulticloud.control.PlaylistControl;
 import it.unina.uninamulticloud.entity.Audio;
 import it.unina.uninamulticloud.entity.Composizione;
+import it.unina.uninamulticloud.control.CollaborazioneControl;
+import it.unina.uninamulticloud.entity.Modifica;
 import it.unina.uninamulticloud.entity.Playlist;
+import it.unina.uninamulticloud.entity.PlaylistCondivisa;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.layout.VBox;
 
 import java.sql.SQLException;
+import java.util.stream.Collectors;
 
+import static it.unina.uninamulticloud.util.FormattatoreData.formattaData;
 import static it.unina.uninamulticloud.util.FormattatoreData.formattaDurata;
 
 public class PlaylistDettaglioBoundary {
@@ -30,8 +37,18 @@ public class PlaylistDettaglioBoundary {
     @FXML private Button rimuoviButton;
     @FXML private Button eliminaButton;
     @FXML private Label messaggioLabel;
+    @FXML private VBox sezioneCondivisa;
+    @FXML private TextField emailInvitoField;
+    @FXML private Button invitaButton;
+    @FXML private Label collaboratoriLabel;
+    @FXML private TableView<Modifica> tabellaCronologia;
+    @FXML private TableColumn<Modifica, String> colDataModifica;
+    @FXML private TableColumn<Modifica, String> colAutore;
+    @FXML private TableColumn<Modifica, String> colAzione;
+    @FXML private TableColumn<Modifica, String> colElementoModifica;
 
     private final PlaylistControl playlistControl = PlaylistControl.getInstance();
+    private final CollaborazioneControl collaborazioneControl = CollaborazioneControl.getInstance();
     private Playlist playlist;
 
     @FXML
@@ -55,12 +72,18 @@ public class PlaylistDettaglioBoundary {
             return;
         }
 
-        // solo il proprietario può modificare (i collaboratori arrivano con le playlist condivise)
+        colDataModifica.setCellValueFactory(r -> new SimpleStringProperty(formattaData(r.getValue().getData())));
+        colAutore.setCellValueFactory(r -> new SimpleStringProperty(r.getValue().getAutoreModifica().getMatricola()));
+        colAzione.setCellValueFactory(r -> new SimpleStringProperty(r.getValue().getAzioneEseguita()));
+        colElementoModifica.setCellValueFactory(r -> new SimpleStringProperty(r.getValue().getElementoCoinvolto().getTitolo()));
+
+        // proprietario e collaboratori modificano; elimina e inviti solo il proprietario
         boolean proprietario = playlistControl.isProprietario(playlist);
-        for (Button b : new Button[]{suButton, giuButton, rimuoviButton, eliminaButton}) {
-            b.setVisible(proprietario);
-            b.setManaged(proprietario);
-        }
+        boolean modificabile = proprietario || playlistControl.isCollaboratore(playlist);
+        mostra(modificabile, suButton, giuButton, rimuoviButton);
+        mostra(proprietario, eliminaButton);
+        mostra(playlist instanceof PlaylistCondivisa, sezioneCondivisa);
+        mostra(proprietario, emailInvitoField, invitaButton);
         System.out.println("Caricata la schermata di dettaglio della playlist " + playlist.getIdPlaylist());
         aggiorna();
     }
@@ -74,7 +97,33 @@ public class PlaylistDettaglioBoundary {
             descrizioneLabel.setText(playlist.getDescrizione() == null ? "" : playlist.getDescrizione());
             tabellaElementi.setItems(FXCollections.observableArrayList(
                     playlistControl.getElementi(playlist.getIdPlaylist())));
+            if (playlist instanceof PlaylistCondivisa) {
+                collaboratoriLabel.setText("Collaboratori: " + collaborazioneControl.getCollaboratori(playlist.getIdPlaylist())
+                        .stream().map(c -> c.getCollaboratore().getMatricola()).collect(Collectors.joining(", ")));
+                tabellaCronologia.setItems(FXCollections.observableArrayList(
+                        collaborazioneControl.getCronologia(playlist.getIdPlaylist())));
+            }
         } catch (SQLException | RuntimeException e) {
+            errore(e);
+        }
+    }
+
+    private void mostra(boolean visibile, Node... nodi) {
+        for (Node n : nodi) {
+            n.setVisible(visibile);
+            n.setManaged(visibile);
+        }
+    }
+
+    @FXML
+    private void onInvita() {
+        try {
+            collaborazioneControl.invita(playlist.getIdPlaylist(), emailInvitoField.getText());
+            System.out.println("Invitato " + emailInvitoField.getText() + " alla playlist " + playlist.getIdPlaylist());
+            emailInvitoField.clear();
+            messaggioLabel.setText("");
+            aggiorna();
+        } catch (RuntimeException e) {
             errore(e);
         }
     }

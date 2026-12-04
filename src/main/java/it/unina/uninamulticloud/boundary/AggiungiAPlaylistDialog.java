@@ -5,6 +5,7 @@ import it.unina.uninamulticloud.entity.ElementoMultimediale;
 import it.unina.uninamulticloud.entity.Playlist;
 import javafx.scene.control.ChoiceDialog;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Dialog modale per scegliere una delle proprie playlist e aggiungervi un elemento. */
@@ -17,7 +18,8 @@ final class AggiungiAPlaylistDialog {
         if (elemento == null) return "Seleziona un elemento.";
         PlaylistControl control = PlaylistControl.getInstance();
         try {
-            List<Playlist> playlist = control.getPlaylistUtenteLoggato();
+            List<Playlist> playlist = new ArrayList<>(control.getPlaylistUtenteLoggato());
+            playlist.addAll(control.getPlaylistCondiviseConMe()); // i collaboratori possono aggiungere
             if (playlist.isEmpty()) return "Non hai ancora nessuna playlist: creane una dalla Home.";
 
             // i titoli possono ripetersi: mostro "titolo (id)" e risalgo alla playlist dall'indice

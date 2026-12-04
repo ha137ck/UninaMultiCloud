@@ -2,7 +2,9 @@ package it.unina.uninamulticloud.boundary;
 
 import it.unina.uninamulticloud.SceneManager;
 import it.unina.uninamulticloud.control.ElementoMultimedialeControl;
+import it.unina.uninamulticloud.control.PlaylistControl;
 import it.unina.uninamulticloud.entity.ElementoMultimediale;
+import it.unina.uninamulticloud.entity.Playlist;
 import it.unina.uninamulticloud.entity.Utente;
 import it.unina.uninamulticloud.entity.enums.CriterioRicerca;
 import it.unina.uninamulticloud.entity.enums.OggettoRicerca;
@@ -21,10 +23,11 @@ import java.util.List;
 
 public class RicercaBoundary {
 
-    @FXML private TableView<ElementoMultimediale> risultatiTableView;
-    @FXML private TableColumn<ElementoMultimediale, String> titoloTableColumn;
-    @FXML private TableColumn<ElementoMultimediale, String> autoreTableColumn;
-    @FXML private TableColumn<ElementoMultimediale, String> durataTableColumn;
+    // le righe sono ElementoMultimediale o Playlist, a seconda di "Cerca in"
+    @FXML private TableView<Object> risultatiTableView;
+    @FXML private TableColumn<Object, String> titoloTableColumn;
+    @FXML private TableColumn<Object, String> autoreTableColumn;
+    @FXML private TableColumn<Object, String> durataTableColumn;
 
     @FXML private TextField barraRicercaTextField;
     @FXML private Button cercaButton;
@@ -33,14 +36,14 @@ public class RicercaBoundary {
 
     @FXML private Label messaggioLabel;
 
-    ObservableList<ElementoMultimediale> elementiObservableList;
+    ObservableList<Object> elementiObservableList;
 
     private final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     @FXML
     private void initialize() {
-        // inizializzo i campi dei ComboBox con gli enum
-        oggettoComboBox.getItems().setAll(OggettoRicerca.values());
+        // inizializzo i campi dei ComboBox con gli enum (ALBUM escluso: non ha ancora una tabella nel DB)
+        oggettoComboBox.getItems().setAll(OggettoRicerca.ELEMENTO_MULTIMEDIALE, OggettoRicerca.PLAYLIST);
         oggettoComboBox.setValue(OggettoRicerca.ELEMENTO_MULTIMEDIALE);
 
         criterioComboBox.getItems().setAll(CriterioRicerca.values());
@@ -51,17 +54,30 @@ public class RicercaBoundary {
                                                                                     -> mostraTabella(nuovo));
 
         // Collega ogni colonna alla proprietà corrispondente dell'oggetto ElementoMultimediale
-        titoloTableColumn.setCellValueFactory(new PropertyValueFactory<>("titolo"));
+        titoloTableColumn.setCellValueFactory(riga -> new SimpleStringProperty(
+                riga.getValue() instanceof Playlist p ? p.getTitolo() : ((ElementoMultimediale) riga.getValue()).getTitolo()));
         autoreTableColumn.setCellValueFactory(riga -> {
-            Utente autore = riga.getValue().getAutore();
-            return new SimpleStringProperty((autore == null) ? "Sconosciuto" : autore.getUsername() );
+            Utente autore = riga.getValue() instanceof Playlist p ? p.getProprietario()
+                    : ((ElementoMultimediale) riga.getValue()).getAutore();
+            return new SimpleStringProperty((autore == null) ? "Sconosciuto" : autore.getUsername());
         });
-        durataTableColumn.setCellValueFactory(riga ->
-                new SimpleStringProperty(formattaDurata(riga.getValue().getDurata())));
+        durataTableColumn.setCellValueFactory(riga -> new SimpleStringProperty(formattaDurata(
+                riga.getValue() instanceof Playlist p ? p.getDurataTotale() : ((ElementoMultimediale) riga.getValue()).getDurata())));
+
+        // doppio clic su una playlist: apre il dettaglio
+        risultatiTableView.setOnMouseClicked(e -> {
+            Object scelta = risultatiTableView.getSelectionModel().getSelectedItem();
+            if (e.getClickCount() == 2 && scelta instanceof Playlist p) {
+                PlaylistControl.getInstance().selezionaPlaylist(p.getIdPlaylist());
+                SceneManager.getInstance().switchScene("PlaylistDettaglio.fxml");
+            }
+        });
     }
 
-    //per adattare la tabella in base al tipo di oggetto selezionato(playlist, album, elemento)
+    // cambiando l'oggetto cercato, i risultati precedenti non sono più coerenti
     private void mostraTabella(OggettoRicerca nuovo) {
+        risultatiTableView.getItems().clear();
+        messaggioLabel.setText("");
     }
 
     @FXML
@@ -71,19 +87,19 @@ public class RicercaBoundary {
             CriterioRicerca criterioSelezionato = criterioComboBox.getValue();
             OggettoRicerca oggettoSelezionato = oggettoComboBox.getValue();
 
-            //da implementare lo switch per il tipo di oggetto selezionato
-
-            List<ElementoMultimediale> risultatiList =
-                    ElementoMultimedialeControl.getInstance().cerca(criterioSelezionato, valoreRicerca);
+            List<?> risultatiList = (oggettoSelezionato == OggettoRicerca.PLAYLIST)
+                    ? PlaylistControl.getInstance().cerca(criterioSelezionato, valoreRicerca)
+                    : ElementoMultimedialeControl.getInstance().cerca(criterioSelezionato, valoreRicerca);
 
             //Converto la lista in un ObservableList per la visualizzazione nella tabella
             elementiObservableList = FXCollections.observableArrayList(risultatiList);
             risultatiTableView.setItems(elementiObservableList);
 
             messaggioLabel.setStyle("-fx-text-fill: #0F172A;");
-            messaggioLabel.setText("Trovati " + risultatiList.size() + " elementi.");
+            messaggioLabel.setText("Trovati " + risultatiList.size() + (oggettoSelezionato == OggettoRicerca.PLAYLIST
+                    ? " playlist (doppio clic per aprirla)." : " elementi."));
         }
-        catch (IllegalArgumentException e) {
+        catch (IllegalArgumentException | IllegalStateException e) {
             messaggioLabel.setStyle("-fx-text-fill: red;");
             messaggioLabel.setText(e.getMessage());
         }
@@ -96,7 +112,8 @@ public class RicercaBoundary {
     @FXML
     public void onAggiungiAPlaylist() {
         System.out.println("Apro il dialog 'aggiungi a playlist' dalla ricerca...");
-        String esito = AggiungiAPlaylistDialog.mostra(risultatiTableView.getSelectionModel().getSelectedItem());
+        Object scelto = risultatiTableView.getSelectionModel().getSelectedItem();
+        String esito = AggiungiAPlaylistDialog.mostra(scelto instanceof ElementoMultimediale e ? e : null);
         if (esito != null) {
             messaggioLabel.setStyle("-fx-text-fill: #0F172A;");
             messaggioLabel.setText(esito);

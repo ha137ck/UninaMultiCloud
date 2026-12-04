@@ -20,6 +20,7 @@ import javafx.scene.control.Label;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class HomeBoundary {
@@ -98,7 +99,9 @@ public class HomeBoundary {
         playlistFlowPane.getChildren().clear();
 
         try {
-            List<Playlist> playlist = playlistControl.getPlaylistUtenteLoggato();
+            // proprie + condivise da altri a cui collaboro
+            List<Playlist> playlist = new ArrayList<>(playlistControl.getPlaylistUtenteLoggato());
+            playlist.addAll(playlistControl.getPlaylistCondiviseConMe());
 
             if (playlist.isEmpty()) {
                 Label emptyLabel = new Label("Non hai ancora creato nessuna playlist.");

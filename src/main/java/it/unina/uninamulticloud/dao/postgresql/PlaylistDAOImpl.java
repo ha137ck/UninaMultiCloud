@@ -38,6 +38,40 @@ public class PlaylistDAOImpl implements PlaylistDAO {
     }
 
     @Override
+    public List<Playlist> findVisibiliByTitolo(String titolo, String matricolaUtente) {
+        String testo = titolo.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+        return findVisibili("p.titolo ILIKE ? ESCAPE '\\'", matricolaUtente, "%" + testo + "%");
+    }
+
+    @Override
+    public List<Playlist> findVisibiliByAutore(String matricolaOrUsername, String matricolaUtente) {
+        return findVisibili("(u.matricola = ? OR u.username = ?)", matricolaUtente, matricolaOrUsername, matricolaOrUsername);
+    }
+
+    // visibilità: pubblica per tutti, privata/condivisa solo al proprietario (e ai collaboratori per la condivisa)
+    private List<Playlist> findVisibili(String filtro, String matricolaUtente, String... parametri) {
+        List<Playlist> lista = new ArrayList<>();
+        String query = SELECT_BASE + " WHERE " + filtro + " AND (p.tipo = 'pubblica' OR p.matricola = ?" +
+                " OR EXISTS (SELECT 1 FROM Collaborazione c WHERE c.idPlaylist = p.idPlaylist AND c.matricola = ?))" +
+                " ORDER BY p.dataPubblicazione DESC";
+        Connection conn = DBConnection.getInstance().getConnection();
+        try (PreparedStatement pstmt = conn.prepareStatement(query)) {
+            int i = 1;
+            for (String parametro : parametri) pstmt.setString(i++, parametro);
+            pstmt.setString(i++, matricolaUtente);
+            pstmt.setString(i, matricolaUtente);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(mapResultSetToPlaylist(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Errore nella ricerca delle playlist", e);
+        }
+        return lista;
+    }
+
+    @Override
     public List<Playlist> findByProprietario(String matricola) {
         List<Playlist> lista = new ArrayList<>();
         String query = SELECT_BASE + " WHERE p.matricola = ? ORDER BY dataPubblicazione DESC";

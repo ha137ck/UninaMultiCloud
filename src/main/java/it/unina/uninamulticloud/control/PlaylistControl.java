@@ -4,13 +4,18 @@ import it.unina.uninamulticloud.dao.CollaborazioneDAO;
 import it.unina.uninamulticloud.dao.ComposizioneDAO;
 import it.unina.uninamulticloud.dao.ElementoMultimedialeDAO;
 import it.unina.uninamulticloud.dao.PlaylistDAO;
+import it.unina.uninamulticloud.dao.ModificaDAO;
 import it.unina.uninamulticloud.dao.postgresql.CollaborazioneDAOImpl;
 import it.unina.uninamulticloud.dao.postgresql.ComposizioneDAOImpl;
 import it.unina.uninamulticloud.dao.postgresql.ElementoMultimedialeDAOImpl;
+import it.unina.uninamulticloud.dao.postgresql.ModificaDAOImpl;
 import it.unina.uninamulticloud.dao.postgresql.PlaylistDAOImpl;
 import it.unina.uninamulticloud.entity.*;
+import it.unina.uninamulticloud.entity.enums.AzioneModifica;
+import it.unina.uninamulticloud.entity.enums.CriterioRicerca;
 
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,6 +25,7 @@ public class PlaylistControl {
     private final ComposizioneDAO composizioneDAO = new ComposizioneDAOImpl();
     private final ElementoMultimedialeDAO elementoDAO = new ElementoMultimedialeDAOImpl();
     private final CollaborazioneDAO collaborazioneDAO = new CollaborazioneDAOImpl();
+    private final ModificaDAO modificaDAO = new ModificaDAOImpl();
     private long idPlaylistSelezionata;
     private static PlaylistControl instance;
 
@@ -66,6 +72,27 @@ public class PlaylistControl {
         return playlistDAO.findByProprietario(utenteLoggato().getMatricola());
     }
 
+    /** Playlist condivise di altri a cui l'utente loggato collabora. */
+    public List<Playlist> getPlaylistCondiviseConMe() {
+        List<Playlist> risultato = new ArrayList<>();
+        for (Collaborazione c : collaborazioneDAO.findByUtente(utenteLoggato().getMatricola())) {
+            Playlist p = playlistDAO.findById(c.getPlaylistCondivisa().getIdPlaylist());
+            if (p != null) risultato.add(p);
+        }
+        return risultato;
+    }
+
+    /** Cerca tra le playlist visibili all'utente loggato per titolo o autore. */
+    public List<Playlist> cerca(CriterioRicerca criterio, String valore) {
+        if (valore == null || valore.isBlank()) throw new IllegalArgumentException("Inserisci un valore da cercare.");
+        if (criterio == null) throw new IllegalArgumentException("Seleziona un criterio di ricerca.");
+        String matricola = utenteLoggato().getMatricola();
+        return switch (criterio) {
+            case TITOLO -> playlistDAO.findVisibiliByTitolo(valore, matricola);
+            case AUTORE -> playlistDAO.findVisibiliByAutore(valore, matricola);
+        };
+    }
+
     /** Id della playlist da mostrare in PlaylistDettaglio.fxml (SceneManager non passa parametri). */
     public void selezionaPlaylist(long idPlaylist) {
         this.idPlaylistSelezionata = idPlaylist;
@@ -95,36 +122,62 @@ public class PlaylistControl {
     }
 
     public void aggiungiElemento(long idPlaylist, long idElemento) {
-        getPlaylistModificabile(idPlaylist);
+        Playlist playlist = getPlaylistModificabile(idPlaylist);
         composizioneDAO.save(idPlaylist, idElemento);
+        registraModifica(playlist, AzioneModifica.INSERIMENTO, idElemento);
     }
 
     public void rimuoviElemento(long idPlaylist, int posizione) {
-        getPlaylistModificabile(idPlaylist);
+        Playlist playlist = getPlaylistModificabile(idPlaylist);
+        long idElemento = idElementoInPosizione(idPlaylist, posizione);
         composizioneDAO.delete(idPlaylist, posizione);
+        registraModifica(playlist, AzioneModifica.ELIMINAZIONE, idElemento);
     }
 
     /** Sposta l'elemento di una posizione verso l'alto (verso 1) o verso il basso. */
     public void spostaElemento(long idPlaylist, int posizione, boolean su) {
-        getPlaylistModificabile(idPlaylist);
+        Playlist playlist = getPlaylistModificabile(idPlaylist);
         int altra = su ? posizione - 1 : posizione + 1;
         if (altra < 1 || altra > composizioneDAO.findByPlaylist(idPlaylist).size()) return; // già ai bordi
+        long idElemento = idElementoInPosizione(idPlaylist, posizione);
         composizioneDAO.swapPosizioni(idPlaylist, posizione, altra);
+        registraModifica(playlist, AzioneModifica.SPOSTAMENTO, idElemento);
     }
 
     public void eliminaPlaylist(long idPlaylist) {
-        getPlaylistModificabile(idPlaylist);
+        if (!isProprietario(getPlaylistVisibile(idPlaylist)))
+            throw new IllegalStateException("Solo il proprietario può eliminare la playlist.");
         playlistDAO.delete(idPlaylist);
     }
 
-    // shortcut: solo il proprietario modifica; i collaboratori delle condivise (con log in Modifica) arrivano al Passo 4
+    /** Modificabile dal proprietario e, per le condivise, dai collaboratori. */
     private Playlist getPlaylistModificabile(long idPlaylist) {
         Playlist playlist = getPlaylistVisibile(idPlaylist);
-        if (!isProprietario(playlist)) throw new IllegalStateException("Solo il proprietario può modificare la playlist.");
+        if (!isProprietario(playlist) && !isCollaboratore(playlist))
+            throw new IllegalStateException("Non hai i permessi per modificare questa playlist.");
         return playlist;
     }
 
-    private Playlist getPlaylistVisibile(long idPlaylist) {
+    private long idElementoInPosizione(long idPlaylist, int posizione) {
+        return composizioneDAO.findByPlaylist(idPlaylist).stream()
+                .filter(c -> c.getPosizione() == posizione).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Posizione non valida."))
+                .getElemento().getIdElementoMultimediale();
+    }
+
+    /** Il trigger ammette righe in Modifica solo per i collaboratori: le azioni del proprietario non si registrano. */
+    private void registraModifica(Playlist playlist, AzioneModifica azione, long idElemento) {
+        if (isProprietario(playlist)) return;
+        try {
+            modificaDAO.save(new Modifica(LocalDateTime.now(), azione.name(), utenteLoggato(),
+                    elementoDAO.findById(idElemento), (PlaylistCondivisa) playlist));
+        } catch (SQLException e) {
+            throw new IllegalStateException("Impossibile registrare la modifica nella cronologia.", e);
+        }
+    }
+
+    /** Playlist visibile all'utente loggato (stessa regola di visibilità del dettaglio). */
+    public Playlist getPlaylistVisibile(long idPlaylist) {
         Playlist playlist = playlistDAO.findById(idPlaylist);
         if (playlist == null) throw new IllegalArgumentException("La playlist non esiste più.");
         if (!puoVisualizzare(playlist)) throw new IllegalStateException("Non hai i permessi per vedere questa playlist.");
@@ -134,6 +187,10 @@ public class PlaylistControl {
     private boolean puoVisualizzare(Playlist playlist) {
         if (playlist instanceof PlaylistPubblica || isProprietario(playlist)) return true;
         if (playlist instanceof PlaylistPrivata) return false;
+        return isCollaboratore(playlist);
+    }
+
+    public boolean isCollaboratore(Playlist playlist) {
         String matricola = utenteLoggato().getMatricola();
         return collaborazioneDAO.findByPlaylist(playlist.getIdPlaylist()).stream()
                 .anyMatch(c -> c.getCollaboratore().getMatricola().equals(matricola));

@@ -25,7 +25,7 @@
                   </image>
                </ImageView>
             </graphic></Button>
-            <Button onAction="#onAggiungiAPlaylist" text="Aggiungi a playlist" />
+            <Button onAction="#onAggiungiAPlaylist" styleClass="profile-action-button" stylesheets="@../css/style.css" text="Aggiungi a playlist" />
             <Label text="La mia libreria">
             <font>
                <Font name="System Bold" size="14.0" />

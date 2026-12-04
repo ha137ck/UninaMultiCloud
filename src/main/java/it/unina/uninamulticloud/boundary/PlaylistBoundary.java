@@ -1,6 +1,7 @@
 package it.unina.uninamulticloud.boundary;
 
 import it.unina.uninamulticloud.SceneManager;
+import it.unina.uninamulticloud.control.CollaborazioneControl;
 import it.unina.uninamulticloud.control.PlaylistControl;
 import it.unina.uninamulticloud.entity.Playlist;
 import javafx.fxml.FXML;
@@ -55,8 +56,19 @@ public class PlaylistBoundary {
             nomeField.clear();
             descrizioneField.clear();
             showSuccess();
+            // invito opzionale del primo collaboratore; la playlist è già stata creata
+            if ("Condivisa".equals(visibilita) && !emailField.getText().isBlank()) {
+                try {
+                    CollaborazioneControl.getInstance().invita(creata.getIdPlaylist(), emailField.getText());
+                    System.out.println("Invitato " + emailField.getText() + " alla playlist " + creata.getIdPlaylist());
+                    emailField.clear();
+                    messaggioLabel.setText("Playlist creata e collaboratore invitato!");
+                } catch (IllegalArgumentException | IllegalStateException e) {
+                    showError("Playlist creata, ma l'invito non è riuscito: " + e.getMessage());
+                }
+            }
         }
-        catch (IllegalArgumentException e){
+        catch (IllegalArgumentException | IllegalStateException e){
             showError(e.getMessage());
         } catch ( SQLException e) {
             showError("Errore durante la creazione della playlist");

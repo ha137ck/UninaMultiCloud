@@ -5,6 +5,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -49,13 +50,32 @@
                 <Insets bottom="16" left="24" right="24" top="8" />
             </padding>
             <HBox spacing="10.0">
-                <Button fx:id="suButton" onAction="#onSu" text="▲ Su" />
-                <Button fx:id="giuButton" onAction="#onGiu" text="▼ Giù" />
-                <Button fx:id="rimuoviButton" onAction="#onRimuovi" text="Rimuovi dalla playlist" />
+                <Button fx:id="suButton" onAction="#onSu" styleClass="profile-action-button" stylesheets="@../css/style.css" text="▲ Su" />
+                <Button fx:id="giuButton" onAction="#onGiu" styleClass="profile-action-button" stylesheets="@../css/style.css" text="▼ Giù" />
+                <Button fx:id="rimuoviButton" onAction="#onRimuovi" styleClass="profile-action-button" stylesheets="@../css/style.css" text="Rimuovi dalla playlist" />
                 <Region HBox.hgrow="ALWAYS" />
-                <Button fx:id="eliminaButton" onAction="#onElimina" style="-fx-text-fill: #d93025;" text="Elimina playlist" />
+                <Button fx:id="eliminaButton" onAction="#onElimina" styleClass="logout-button" stylesheets="@../css/style.css" text="Elimina playlist" />
             </HBox>
             <Label fx:id="messaggioLabel" />
+            <VBox fx:id="sezioneCondivisa" spacing="6.0">
+                <HBox spacing="10.0">
+                    <TextField fx:id="emailInvitoField" prefWidth="300.0" promptText="Email dell'utente da invitare" styleClass="text-field" stylesheets="@../css/style.css" />
+                    <Button fx:id="invitaButton" onAction="#onInvita" styleClass="profile-action-button" stylesheets="@../css/style.css" text="Invita collaboratore" />
+                </HBox>
+                <Label fx:id="collaboratoriLabel" wrapText="true" />
+                <Label style="-fx-font-weight: bold;" text="Cronologia modifiche" />
+                <TableView fx:id="tabellaCronologia" prefHeight="150.0" stylesheets="@../css/style.css">
+                    <placeholder>
+                        <Label text="Nessuna modifica dei collaboratori" />
+                    </placeholder>
+                    <columns>
+                        <TableColumn fx:id="colDataModifica" prefWidth="160.0" text="Data" />
+                        <TableColumn fx:id="colAutore" prefWidth="140.0" text="Collaboratore (matricola)" />
+                        <TableColumn fx:id="colAzione" prefWidth="140.0" text="Azione" />
+                        <TableColumn fx:id="colElementoModifica" prefWidth="500.0" text="Elemento" />
+                    </columns>
+                </TableView>
+            </VBox>
         </VBox>
     </bottom>
 </BorderPane>
