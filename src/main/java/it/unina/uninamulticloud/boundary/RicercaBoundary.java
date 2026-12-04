@@ -94,6 +94,16 @@ public class RicercaBoundary {
     }
 
     @FXML
+    public void onAggiungiAPlaylist() {
+        System.out.println("Apro il dialog 'aggiungi a playlist' dalla ricerca...");
+        String esito = AggiungiAPlaylistDialog.mostra(risultatiTableView.getSelectionModel().getSelectedItem());
+        if (esito != null) {
+            messaggioLabel.setStyle("-fx-text-fill: #0F172A;");
+            messaggioLabel.setText(esito);
+        }
+    }
+
+    @FXML
     public void onIndietro() {
         System.out.println("Torno alla home...");
         SceneManager.getInstance().switchScene("Home.fxml");

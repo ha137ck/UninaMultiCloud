@@ -44,7 +44,9 @@ public class ComposizioneDAOImpl implements ComposizioneDAO {
     @Override
     public void delete(long idPlaylist, int posizione) {
         String queryDelete = "DELETE FROM Composizione WHERE idPlaylist = ? AND posizione = ?";
-        String queryCompatta = "UPDATE Composizione SET posizione = posizione - 1 WHERE idPlaylist = ? AND posizione > ?";
+        String queryMax = "SELECT COALESCE(MAX(posizione), 0) FROM Composizione WHERE idPlaylist = ?";
+        // Una riga alla volta in ordine crescente: un UPDATE unico può violare la PK (non differibile) a metà
+        String queryCompatta = "UPDATE Composizione SET posizione = posizione - 1 WHERE idPlaylist = ? AND posizione = ?";
         //Richiesta di connesione
         Connection conn = DBConnection.getInstance().getConnection();
         try {
@@ -52,6 +54,7 @@ public class ComposizioneDAOImpl implements ComposizioneDAO {
             conn.setAutoCommit(false);
 
             try (PreparedStatement pstmtDelete = conn.prepareStatement(queryDelete);
+                 PreparedStatement pstmtMax = conn.prepareStatement(queryMax);
                  PreparedStatement pstmtCompatta = conn.prepareStatement(queryCompatta)) {
 
                 // 1. Eliminiamo la riga
@@ -59,10 +62,18 @@ public class ComposizioneDAOImpl implements ComposizioneDAO {
                 pstmtDelete.setInt(2, posizione);
                 pstmtDelete.executeUpdate();
 
-                // 2. Scaliamo di -1 tutte le posizioni successive per chiudere il buco
+                // 2. Scaliamo di -1 le posizioni successive, una alla volta, per chiudere il buco
+                pstmtMax.setLong(1, idPlaylist);
+                int max;
+                try (ResultSet rs = pstmtMax.executeQuery()) {
+                    rs.next();
+                    max = rs.getInt(1);
+                }
                 pstmtCompatta.setLong(1, idPlaylist);
-                pstmtCompatta.setInt(2, posizione);
-                pstmtCompatta.executeUpdate();
+                for (int p = posizione + 1; p <= max; p++) {
+                    pstmtCompatta.setInt(2, p);
+                    pstmtCompatta.executeUpdate();
+                }
 
                 conn.commit();
             } catch (SQLException ex) {
@@ -78,23 +89,33 @@ public class ComposizioneDAOImpl implements ComposizioneDAO {
 
     @Override
     public void swapPosizioni(long idPlaylist, int pos1, int pos2) {
-        // Usa una posizione temporanea (-1) per evitare violazioni della Primary Key (posizione, idPlaylist)
-        String query1 = "UPDATE Composizione SET posizione = -1 WHERE idPlaylist = ? AND posizione = ?";
+        // Parcheggio a MAX+1 (>= 1, rispetta il CHECK) per evitare violazioni della PK (posizione, idPlaylist)
+        String queryMax = "SELECT COALESCE(MAX(posizione), 0) + 1 FROM Composizione WHERE idPlaylist = ?";
+        String query1 = "UPDATE Composizione SET posizione = ? WHERE idPlaylist = ? AND posizione = ?";
         String query2 = "UPDATE Composizione SET posizione = ? WHERE idPlaylist = ? AND posizione = ?";
-        String query3 = "UPDATE Composizione SET posizione = ? WHERE idPlaylist = ? AND posizione = -1";
+        String query3 = "UPDATE Composizione SET posizione = ? WHERE idPlaylist = ? AND posizione = ?";
         //Richiesta di connesione
         Connection conn = DBConnection.getInstance().getConnection();
         try {
             //Inizio transazione
             conn.setAutoCommit(false);
 
-            try (PreparedStatement pstmt1 = conn.prepareStatement(query1);
+            try (PreparedStatement pstmtMax = conn.prepareStatement(queryMax);
+                 PreparedStatement pstmt1 = conn.prepareStatement(query1);
                  PreparedStatement pstmt2 = conn.prepareStatement(query2);
                  PreparedStatement pstmt3 = conn.prepareStatement(query3)) {
 
-                // Sposta il primo elemento sul parcheggio (-1)
-                pstmt1.setLong(1, idPlaylist);
-                pstmt1.setInt(2, pos1);
+                pstmtMax.setLong(1, idPlaylist);
+                int parcheggio;
+                try (ResultSet rs = pstmtMax.executeQuery()) {
+                    rs.next();
+                    parcheggio = rs.getInt(1);
+                }
+
+                // Sposta il primo elemento sul parcheggio (MAX+1)
+                pstmt1.setInt(1, parcheggio);
+                pstmt1.setLong(2, idPlaylist);
+                pstmt1.setInt(3, pos1);
                 pstmt1.executeUpdate();
 
                 // Sposta il secondo elemento sulla vecchia posizione del primo
@@ -106,6 +127,7 @@ public class ComposizioneDAOImpl implements ComposizioneDAO {
                 // Sposta il primo elemento (dal parcheggio) sulla vecchia posizione del secondo
                 pstmt3.setInt(1, pos2);
                 pstmt3.setLong(2, idPlaylist);
+                pstmt3.setInt(3, parcheggio);
                 pstmt3.executeUpdate();
 
                 conn.commit();

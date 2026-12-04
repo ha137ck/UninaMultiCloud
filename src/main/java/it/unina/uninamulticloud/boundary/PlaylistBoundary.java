@@ -8,14 +8,11 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.stage.FileChooser;
 
-import java.io.File;
 import java.sql.SQLException;
 
 public class PlaylistBoundary {
 
-    @FXML private Label nomeCopertinaField;
     @FXML private TextField nomeField;
     @FXML private TextField emailField;
     @FXML private TextArea descrizioneField;
@@ -24,8 +21,6 @@ public class PlaylistBoundary {
     @FXML private Label aggiungiCollaboratoriLabel;
 
     PlaylistControl playlistControl = PlaylistControl.getInstance();
-
-    File copertinaSelezionata;
 
     @FXML
     private void initialize() {
@@ -49,22 +44,6 @@ public class PlaylistBoundary {
     }
 
     @FXML
-    public void onSelezionaCopertina() {
-        FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Seleziona la copertina della playlist");
-        fileChooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("Immagini", "*.jpg", "*.png", "*.jpeg")
-        );
-
-        File file = fileChooser.showOpenDialog(nomeField.getScene().getWindow());
-        if(file != null){
-            copertinaSelezionata = file;
-            nomeCopertinaField.setText(file.getName());
-        }
-
-    }
-
-    @FXML
     public void onCrea(){
         String titolo = nomeField.getText();
         String descrizione = descrizioneField.getText();
@@ -72,6 +51,7 @@ public class PlaylistBoundary {
         try {
             //eventualmente per mostrare dati della playlist creata
             Playlist creata = playlistControl.creaPlaylist(titolo, descrizione, visibilita);
+            System.out.println("Creata la playlist " + creata.getIdPlaylist() + " (" + visibilita + ")");
             nomeField.clear();
             descrizioneField.clear();
             showSuccess();

@@ -6,6 +6,9 @@ import it.unina.uninamulticloud.control.ElementoMultimedialeControl;
 import it.unina.uninamulticloud.control.PlaylistControl;
 import it.unina.uninamulticloud.entity.Audio;
 import it.unina.uninamulticloud.entity.ElementoMultimediale;
+import it.unina.uninamulticloud.entity.Playlist;
+import it.unina.uninamulticloud.entity.PlaylistPrivata;
+import it.unina.uninamulticloud.entity.PlaylistPubblica;
 import it.unina.uninamulticloud.entity.Utente;
 import it.unina.uninamulticloud.util.SessionManager;
 import javafx.fxml.FXML;
@@ -35,7 +38,7 @@ public class HomeBoundary {
 
     private AutenticazioneControl autenticazioneControl = AutenticazioneControl.getInstance();
     private ElementoMultimedialeControl elementoMultimedialeControl = ElementoMultimedialeControl.getInstance();
-    private PlaylistControl playlistControl;
+    private PlaylistControl playlistControl = PlaylistControl.getInstance();
 
 
     @FXML
@@ -50,11 +53,8 @@ public class HomeBoundary {
 
         welcomeLabel.setText(autenticazioneControl.getMessaggioBenvenuto());
 
-        //TODO mostraPubblicazioni();
         mostraPubblicazioni();
-
-
-        //TODO mostraPlaylist();
+        mostraPlaylist();
     }
 
     @FXML
@@ -90,6 +90,42 @@ public class HomeBoundary {
     // Questi metodi riceveranno probabilmente l'ID dell'elemento cliccato come parametro
     public void onPlaylistCard(long idPlaylist) {
         System.out.println("Apro il dettaglio della playlist: " + idPlaylist);
+        playlistControl.selezionaPlaylist(idPlaylist);
+        SceneManager.getInstance().switchScene("PlaylistDettaglio.fxml");
+    }
+
+    private void mostraPlaylist() {
+        playlistFlowPane.getChildren().clear();
+
+        try {
+            List<Playlist> playlist = playlistControl.getPlaylistUtenteLoggato();
+
+            if (playlist.isEmpty()) {
+                Label emptyLabel = new Label("Non hai ancora creato nessuna playlist.");
+                emptyLabel.setStyle("-fx-text-fill: #64748B; -fx-font-size: 14px;");
+                playlistFlowPane.getChildren().add(emptyLabel);
+                return;
+            }
+
+            for (Playlist p : playlist) {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/unina/uninamulticloud/fxml/MediaCard.fxml"));
+                Parent cardNode = loader.load();
+
+                MediaCardBoundary cardController = loader.getController();
+                // le playlist non hanno copertina nel DB: la card mostra lo sfondo di default
+                cardController.setData(p.getTitolo(), p.getDescrizione(), null, nomeTipo(p),
+                        () -> onPlaylistCard(p.getIdPlaylist()));
+
+                playlistFlowPane.getChildren().add(cardNode);
+            }
+        } catch (RuntimeException | IOException e) {
+            System.err.println("Errore nel caricamento delle playlist: " + e.getMessage());
+        }
+    }
+
+    static String nomeTipo(Playlist p) {
+        if (p instanceof PlaylistPubblica) return "Pubblica";
+        return (p instanceof PlaylistPrivata) ? "Privata" : "Condivisa";
     }
 
     public void onElementoCard(long idElemento) {

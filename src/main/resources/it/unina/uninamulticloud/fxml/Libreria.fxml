@@ -25,6 +25,7 @@
                   </image>
                </ImageView>
             </graphic></Button>
+            <Button onAction="#onAggiungiAPlaylist" text="Aggiungi a playlist" />
             <Label text="La mia libreria">
             <font>
                <Font name="System Bold" size="14.0" />

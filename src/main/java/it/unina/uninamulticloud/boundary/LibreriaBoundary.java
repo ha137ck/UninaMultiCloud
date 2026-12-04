@@ -99,6 +99,12 @@ public class LibreriaBoundary {
         caricaElementi();
     }
 
+    @FXML public void onAggiungiAPlaylist() {
+        System.out.println("Apro il dialog 'aggiungi a playlist' dalla libreria...");
+        String esito = AggiungiAPlaylistDialog.mostra(tabellaElementi.getSelectionModel().getSelectedItem());
+        if (esito != null) lblMessaggio.setText(esito);
+    }
+
     @FXML public void onTornaAllaHome() {
         SceneManager.getInstance().switchScene("Home.fxml");
     }

@@ -77,32 +77,6 @@
                <Insets />
             </VBox.margin>
          </HBox>
-         <Button contentDisplay="TOP" mnemonicParsing="false" onAction="#onSelezionaCopertina" style="-fx-background-color: transparent;" styleClass="carica-button" stylesheets="@../css/style.css" text="Carica Copertina">
-            <graphic>
-               <ImageView fitHeight="40.0" fitWidth="40.0" pickOnBounds="true" preserveRatio="true">
-                  <image>
-                     <Image url="@../images/uploadIcon.png" />
-                  </image>
-               </ImageView>
-            </graphic>
-            <VBox.margin>
-               <Insets />
-            </VBox.margin>
-            <font>
-               <Font name="System Bold" size="14.0" />
-            </font>
-            <opaqueInsets>
-               <Insets />
-            </opaqueInsets>
-         </Button>
-         <Label fx:id="nomeCopertinaField" text="* nessuna copertina selezionata">
-            <font>
-               <Font name="System Italic" size="12.0" />
-            </font>
-            <VBox.margin>
-               <Insets top="-25.0" />
-            </VBox.margin>
-         </Label>
             <Button onAction="#onCrea" prefWidth="200" style="-fx-background-color: black;" styleClass="crea-button" stylesheets="@../css/style.css" text="CREA" textFill="WHITE">
                 <font>
                     <Font size="14.0" />
