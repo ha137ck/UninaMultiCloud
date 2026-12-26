@@ -63,11 +63,10 @@ public class ElementoMultimedialeDAOImpl implements ElementoMultimedialeDAO {
             if (elemento.getAutore() != null) {
                 statement.setString(10, elemento.getAutore().getMatricola());
             } else {
-                statement.setNull(10, Types.VARCHAR);
+                throw new RuntimeException("L'elemento multimediale non ha un autore associato.");
             }
             statement.executeUpdate();
         }
-        //devo aggiungere un catch per SQLException?
     }
 
     @Override
@@ -89,7 +88,6 @@ public class ElementoMultimedialeDAOImpl implements ElementoMultimedialeDAO {
                 }
             }
         }
-        //devo aggiungere un catch per SQLException?
         return null;
     }
 
@@ -103,8 +101,7 @@ public class ElementoMultimedialeDAOImpl implements ElementoMultimedialeDAO {
         return executeQueryList(sql, null);
     }
 
-    //come funziona il parametro matricolaOrUsername? è un singolo parametro che uso nella select due volte?
-    @Override
+        @Override
     public List<ElementoMultimediale> findByAutoreEsatto(String matricolaOrUsername) throws SQLException {
         // Consente la ricerca flessibile richiesta combinando matricola o username dell'utente
         String sql = "SELECT e.*, EXTRACT(EPOCH FROM e.durata) AS durata_sec, u.username, u.nome, u.cognome " +
@@ -255,7 +252,6 @@ public class ElementoMultimedialeDAOImpl implements ElementoMultimedialeDAO {
                 }
             }
         }
-        //devo aggiungere un catch per SQLException?
 
         return lista;
     }
