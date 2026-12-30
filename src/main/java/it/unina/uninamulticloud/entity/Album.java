@@ -1,5 +1,6 @@
 package it.unina.uninamulticloud.entity;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -9,16 +10,25 @@ public class Album {
     private LocalDateTime dataPubblicazione;
     private String descrizione;
     private Utente autore;
-    private List<ElementoMultimediale> listaElementi;
+    private Duration durataTotale;
 
-    public Album(Long idAlbum, String titolo, LocalDateTime dataPubblicazione, String descrizione, Utente autore,
-                                                                        List<ElementoMultimediale> listaElementi) {
+
+    public Album(Long idAlbum, String titolo, LocalDateTime dataPubblicazione, String descrizione, Utente autore, Duration durataTotale) {
         this.idAlbum = idAlbum;
         this.titolo = titolo;
         this.dataPubblicazione = dataPubblicazione;
         this.descrizione = descrizione;
         this.autore = autore;
-        this.listaElementi = listaElementi;
+        this.durataTotale = durataTotale;
+
+    }
+
+    public Duration getDurataTotale() {
+        return durataTotale;
+    }
+
+    public void setDurataTotale(Duration durataTotale) {
+        this.durataTotale = durataTotale;
     }
 
     public Long getIdAlbum() {
@@ -60,11 +70,4 @@ public class Album {
         this.autore = autore;
     }
 
-    public List<ElementoMultimediale> getListaElementi() {
-        return listaElementi;
-    }
-
-    public void setListaElementi(List<ElementoMultimediale> listaElementi) {
-        this.listaElementi = listaElementi;
-    }
 }

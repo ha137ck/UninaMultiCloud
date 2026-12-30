@@ -64,7 +64,7 @@ public class ComposizioneDAOImpl implements ComposizioneDAO {
 
                 // 2. Scaliamo di -1 le posizioni successive, una alla volta, per chiudere il buco
                 pstmtMax.setLong(1, idPlaylist);
-                int max;
+                int max = 0;
                 try (ResultSet rs = pstmtMax.executeQuery()) {
                     rs.next();
                     max = rs.getInt(1);
@@ -74,7 +74,7 @@ public class ComposizioneDAOImpl implements ComposizioneDAO {
                     pstmtCompatta.setInt(2, p);
                     pstmtCompatta.executeUpdate();
                 }
-
+                //fine transazione
                 conn.commit();
             } catch (SQLException ex) {
                 conn.rollback();
@@ -89,7 +89,7 @@ public class ComposizioneDAOImpl implements ComposizioneDAO {
 
     @Override
     public void swapPosizioni(long idPlaylist, int pos1, int pos2) {
-        // Parcheggio a MAX+1 (>= 1, rispetta il CHECK) per evitare violazioni della PK (posizione, idPlaylist)
+        // "Parcheggio" a MAX+1 (>= 1, rispetta il CHECK) per evitare violazioni della PK (posizione, idPlaylist)
         String queryMax = "SELECT COALESCE(MAX(posizione), 0) + 1 FROM Composizione WHERE idPlaylist = ?";
         String query1 = "UPDATE Composizione SET posizione = ? WHERE idPlaylist = ? AND posizione = ?";
         String query2 = "UPDATE Composizione SET posizione = ? WHERE idPlaylist = ? AND posizione = ?";

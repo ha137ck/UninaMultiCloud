@@ -15,6 +15,10 @@ public interface PlaylistDAO {
     /** Come sopra, ma per matricola o username del proprietario. */
     List<Playlist> findVisibiliByAutore(String matricolaOrUsername, String matricolaUtente);
 
+    public List<Playlist> findByTipo(String tipo);
+
+    public void updateTitolo(long idPlaylist, String nuovoTitolo);
+
     void save(Playlist playlist, String matricolaProprietario);
 
     void delete(long idPlaylist);

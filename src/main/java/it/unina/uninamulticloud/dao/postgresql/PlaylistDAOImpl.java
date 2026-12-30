@@ -49,6 +49,7 @@ public class PlaylistDAOImpl implements PlaylistDAO {
     }
 
     // visibilità: pubblica per tutti, privata/condivisa solo al proprietario (e ai collaboratori per la condivisa)
+    //varargs per poter passare più parametri String
     private List<Playlist> findVisibili(String filtro, String matricolaUtente, String... parametri) {
         List<Playlist> lista = new ArrayList<>();
         String query = SELECT_BASE + " WHERE " + filtro + " AND (p.tipo = 'pubblica' OR p.matricola = ?" +
@@ -134,6 +135,7 @@ public class PlaylistDAOImpl implements PlaylistDAO {
      * @param tipo
      * @return Lista di playlist di tipo specificato
      */
+    @Override
     public List<Playlist> findByTipo(String tipo) {
         List<Playlist> lista = new ArrayList<>();
         String query = SELECT_BASE + " WHERE p.tipo = ?::TIPO_PLAYLIST ORDER BY p.dataPubblicazione DESC";
@@ -153,6 +155,7 @@ public class PlaylistDAOImpl implements PlaylistDAO {
         return lista;
     }
 
+    @Override
     public void updateTitolo(long idPlaylist, String nuovoTitolo) {
         String query = "UPDATE Playlist SET titolo = ? WHERE idPlaylist = ?";
         Connection conn = DBConnection.getInstance().getConnection();
@@ -184,9 +187,8 @@ public class PlaylistDAOImpl implements PlaylistDAO {
         String tipo = rs.getString("tipo");
         long id = rs.getLong("idPlaylist");
         String titolo = rs.getString("titolo");
-        LocalDateTime dataPub = rs.getTimestamp("dataPubblicazione") != null ?
-                rs.getTimestamp("dataPubblicazione").toLocalDateTime() : null;
-        String descrizione = rs.getString("descrizione");
+        LocalDateTime dataPub = rs.getTimestamp("dataPubblicazione").toLocalDateTime();
+        String descrizione = (rs.getString("descrizione") == null) ? "" : rs.getString("descrizione");
         Duration durataTotale = Duration.ofSeconds(rs.getLong("durataTotaleSecondi"));
 
         //creo l'oggetto Playlist con il tipo specificato (uso una switch expression)
